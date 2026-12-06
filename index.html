@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Счета с QR-кодом</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Счета">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#0f5b45">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f5f4,#0c1311);--card:light-dark(#fff,#151e1b);--ink:light-dark(#0e1512,#e8efec);--mute:light-dark(#5d6b66,#94a39d);--line:light-dark(#dbe2df,#26332f);--acc:light-dark(#0f5b45,#4fc79c);--accInk:light-dark(#fff,#04140e);--desk:light-dark(#0f5b45,#0a2a21)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;overflow-x:clip;padding-top:env(safe-area-inset-top);padding-bottom:calc(130px + env(safe-area-inset-bottom))}
+h1,h2{font-weight:600;margin:0;line-height:1.1}
+input,select,button,textarea{font:inherit;font-size:16px;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:20px max(4vw,16px) 8px;max-width:1320px;margin:auto}
+.top h1{font-size:clamp(26px,4vw,36px)}
+.top p{margin:4px 0 0;color:var(--mute);font-size:14px}
+.tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px}
+.tabs button{border:0;background:none;padding:8px 14px;border-radius:9px;min-height:40px;cursor:pointer;color:var(--mute);font-weight:500}
+.tabs button[aria-selected=true]{background:var(--acc);color:var(--accInk)}
+.wrap{max-width:1320px;margin:auto;padding:8px max(4vw,16px) 24px;display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.card h2{font-size:17px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+summary{cursor:pointer;font-weight:600;font-size:17px;list-style:none;display:flex;justify-content:space-between}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"Изменить";font-weight:500;font-size:14px;color:var(--acc)}
+details[open] summary{margin-bottom:12px}details[open] summary::after{content:"Свернуть"}
+label{display:block;font-size:13px;color:var(--mute);margin:0 0 10px}
+label>input,label>select,label>textarea{display:block;width:100%;margin-top:4px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);min-height:44px}
+input:focus-visible,select:focus-visible,button:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.row3{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,.7fr) minmax(0,1fr);gap:10px}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.seg button{flex:1;border:1px solid var(--line);background:var(--bg);border-radius:10px;min-height:44px;padding:8px;cursor:pointer;font-weight:500}
+.seg button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
+.item{border-top:1px dashed var(--line);padding-top:12px;margin-top:4px}
+.btn{white-space:nowrap;border:1px solid var(--line);background:var(--card);border-radius:10px;min-height:44px;padding:8px 14px;cursor:pointer;font-weight:500}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
+.btn.sm{min-height:36px;padding:4px 10px;font-size:14px}
+.link{border:0;background:none;color:var(--acc);cursor:pointer;font-weight:500;padding:6px 0;min-height:36px}
+.hint{font-size:13px;color:var(--mute);margin:4px 0 0}
+.err{color:#c23b2a}
+.desk{position:sticky;top:12px;background:var(--desk);border-radius:18px;padding:clamp(12px,2.4vw,24px);display:grid;gap:16px}
+.desk .cap{color:#d6efe5;font-size:13px;display:flex;justify-content:space-between;gap:8px}
+.sheetBox{position:relative;width:100%;overflow:hidden;border-radius:4px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.sheetBox>.pg{position:absolute;left:0;top:0;transform-origin:0 0}
+@media(max-width:900px){.desk{position:static}}
+.pg{width:794px;min-height:1123px;background:#fff;color:#111;padding:62px 74px 56px;font:12px/1.45 Arial,Helvetica,sans-serif}
+.pg .ban{text-align:center;font-weight:700;font-size:10.5px;color:#666;margin:-36px 0 26px}
+.pg .hd{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #222;padding-bottom:12px}
+.pg .hd h3{font-size:29px;margin:0;letter-spacing:.2px}
+.pg .bc{display:block;margin:0 0 6px auto;height:42px;image-rendering:pixelated}
+.pg .hd .n{text-align:right;font-size:11.5px;color:#666}.pg .hd .n b{display:block;font-size:17px;color:#111}
+.pg .lb{font-size:8px;color:#666;text-transform:uppercase;margin-bottom:5px}
+.pg .dt{display:grid;grid-template-columns:1fr 1fr 1fr;border:1px solid #222;margin-top:20px}
+.pg .dt>div{padding:6px 8px;font-size:12px}.pg .dt>div+div{border-left:1px solid #222}
+.pg .pt{display:grid;grid-template-columns:1fr 1fr;border:1px solid #222;margin-top:16px;min-height:140px}
+.pg .pt>div{padding:10px 11px;font-size:12px;line-height:1.3}.pg .pt>div+div{border-left:1px solid #222}
+.pg .pt b{display:block;margin-bottom:2px}
+.pg table{width:100%;border-collapse:collapse;margin-top:24px;font-size:11.5px}
+.pg th{background:#1a1a1a;color:#fff;font-size:8.5px;text-align:left;padding:9px 8px;text-transform:uppercase}
+.pg td{border:1px solid #222;padding:7px 8px}
+.pg .r{text-align:right;white-space:nowrap}
+.pg .tot{margin:20px 0 0 auto;width:360px;border-collapse:collapse}
+.pg .tot td{padding:7px 8px}
+.pg .tot tr.g td{background:#1a1a1a;color:#fff;font-weight:700;font-size:13.5px;border-color:#1a1a1a}
+.pg .sec{border-bottom:1px solid #222;margin-top:26px;padding-bottom:3px}
+.pg p{margin:10px 0 0;font-size:11.5px}
+.pg .bank{display:flex;justify-content:space-between;gap:16px;margin-top:12px}
+.pg .bank dl{display:grid;grid-template-columns:120px 1fr;gap:6px 0;margin:0;font-size:12px}
+.pg .bank dt{color:#666;font-size:11px}.pg .bank dd{margin:0}
+.pg .bank img{width:146px;height:146px;image-rendering:pixelated;flex:none}
+.pg .qn{font-size:9.5px;color:#666;margin-top:10px}
+.pg .sg{display:flex;justify-content:space-between;margin-top:80px}
+.pg .sg div{width:280px;border-top:1px solid #222;padding-top:5px;font-size:8.5px;color:#666}
+#vHist{max-width:900px;margin:auto;padding:8px max(4vw,16px) 24px}
+.hrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px;cursor:pointer;width:100%;text-align:left}
+.hrow b{font-weight:600}
+.hrow .m{color:var(--mute);font-size:14px}
+.hrow .a{text-align:right;white-space:nowrap;font-weight:600}
+.tag{font-size:12px;padding:2px 8px;border-radius:99px;background:var(--bg);border:1px solid var(--line)}
+.tag.u{color:#b8541a;border-color:#e7b896}
+.backup{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 6px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px max(4vw,16px) calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:flex-end;align-items:center;z-index:5}
+.bar{flex-wrap:wrap}.bar .msg{flex:1 1 100%;font-size:14px;color:var(--mute);line-height:1.3}.bar .msg:empty{display:none}
+@media(min-width:700px){.bar .msg{flex:1 1 auto;order:-1}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div><h1>Счета с QR-кодом</h1><p>Испанская фактура + перевод, SEPA QR для оплаты, PDF</p></div>
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tNew" aria-selected="true">Счёт</button>
+    <button role="tab" id="tHist" aria-selected="false">История <span id="hCount"></span></button>
+  </div>
+</header>
+
+<main class="wrap" id="vForm">
+<section>
+  <div class="card">
+    <h2>Счёт</h2>
+    <div class="row">
+      <label>Номер<input id="fNum" autocomplete="off"></label>
+      <label>Дата выставления<input id="fDate" type="date"></label>
+    </div>
+    <label>Второй язык (перевод на 2-й странице)
+      <select id="fLang"><option value="nl">Нидерландский</option><option value="en">Английский</option><option value="pl">Польский</option><option value="de">Немецкий</option><option value="">Только испанский</option></select>
+    </label>
+  </div>
+
+  <div class="card">
+    <h2>Покупатель <select id="fClient" class="btn sm" aria-label="Выбрать клиента"></select></h2>
+    <label>Компания / имя<input id="bName"></label>
+    <label>Доп. строка (необязательно)<input id="bExtra" placeholder="напр. NIP / REGON"></label>
+    <div class="row">
+      <label>НДС-номер (VAT)<input id="bVat" placeholder="BE0671802105"></label>
+      <label>Страна<select id="bCountry"></select></label>
+    </div>
+    <label>Улица, дом<input id="bStreet"></label>
+    <label>Индекс и город<input id="bCity"></label>
+    <label>IBAN покупателя (необязательно)<input id="bIban"></label>
+    <p class="hint" id="vatHint"></p>
+  </div>
+
+  <div class="card">
+    <h2>Позиции <button class="link" id="addItem">+ Добавить</button></h2>
+    <div id="items"></div>
+    <label style="margin-top:12px">НДС
+      <select id="fVat"><option value="0">0 % — поставка внутри ЕС (освобождение)</option><option value="21">21 % — испанский НДС</option></select>
+    </label>
+  </div>
+
+  <div class="card">
+    <h2>Оплата</h2>
+    <div class="seg" id="segPaid">
+      <button data-v="no" aria-pressed="true">Не оплачен</button>
+      <button data-v="yes" aria-pressed="false">Оплачен</button>
+    </div>
+    <div id="paidBox" hidden>
+      <div class="row">
+        <label>Способ<select id="pMethod"><option value="cash">Наличными</option><option value="transfer">Переводом</option></select></label>
+        <label>Дата оплаты<input id="pDate" type="date"></label>
+      </div>
+    </div>
+    <div id="dueBox">
+      <label>Срок оплаты (необязательно)<input id="pDue" type="date"></label>
+      <label style="display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px"><input type="checkbox" id="pQr" checked style="width:22px;height:22px;min-height:0;margin:0"> QR-код для оплаты переводом</label>
+    </div>
+  </div>
+
+  <details class="card" id="sellerBox">
+    <summary>Мои реквизиты</summary>
+    <label>Имя<input id="sName"></label>
+    <div class="row"><label>NIF<input id="sNif"></label><label>NIF-IVA<input id="sVat"></label></div>
+    <label>Адрес<input id="sAddr"></label>
+    <label>IBAN<input id="sIban"></label>
+    <div class="row"><label>BIC<input id="sBic"></label><label>Банк<input id="sBank"></label></div>
+    <p class="hint">Сохраняются автоматически на этом телефоне.</p>
+  </details>
+</section>
+
+<section class="desk" aria-label="Предпросмотр">
+  <div class="cap"><span id="capTxt">Предпросмотр</span><span id="totTxt"></span></div>
+  <div id="sheets" style="display:grid;gap:16px"></div>
+</section>
+</main>
+
+<main id="vHist" hidden>
+  <div id="hList"></div>
+  <p class="hint" id="hEmpty">Счета появятся здесь после скачивания PDF или сохранения.</p>
+  <div class="backup">
+    <button class="btn" id="bExport">Резервная копия</button>
+    <button class="btn" id="bImport">Восстановить из файла</button>
+    <input type="file" id="fImport" accept=".json,application/json" hidden>
+  </div>
+  <p class="hint">Счета хранятся только на этом телефоне. Время от времени сохраняйте резервную копию в «Файлы» или iCloud Drive.</p>
+</main>
+
+<div class="bar">
+  <span class="msg" id="msg" role="status"></span>
+  <button class="btn" id="bNew">Новый</button>
+  <button class="btn" id="bSave">Сохранить</button>
+  <button class="btn pri" id="bPdf">PDF</button>
+</div>
+<div id="cap" style="position:fixed;left:-12000px;top:0;width:794px" aria-hidden="true"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" crossorigin="anonymous"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const fd=s=>{if(!s)return'';const[y,m,d]=s.split('-');return d+'.'+m+'.'+y};
+const money=n=>(Math.round(n*100)/100).toFixed(2).replace('.',',')+' €';
+const num=v=>{const n=parseFloat(String(v).replace(/\s/g,'').replace(',','.'));return isFinite(n)?n:0};
+
+const LANGS=['es','nl','en','pl','de'];
+const COUNTRIES={NL:['Países Bajos','Nederland','Netherlands','Holandia','Niederlande'],BE:['Bélgica','België','Belgium','Belgia','Belgien'],PL:['Polonia','Polen','Poland','Polska','Polen'],DE:['Alemania','Duitsland','Germany','Niemcy','Deutschland'],FR:['Francia','Frankrijk','France','Francja','Frankreich'],IT:['Italia','Italië','Italy','Włochy','Italien'],PT:['Portugal','Portugal','Portugal','Portugalia','Portugal'],AT:['Austria','Oostenrijk','Austria','Austria','Österreich'],LT:['Lituania','Litouwen','Lithuania','Litwa','Litauen'],CZ:['Chequia','Tsjechië','Czechia','Czechy','Tschechien'],ES:['España','Spanje','Spain','Hiszpania','Spanien']};
+const CRU={NL:'Нидерланды',BE:'Бельгия',PL:'Польша',DE:'Германия',FR:'Франция',IT:'Италия',PT:'Португалия',AT:'Австрия',LT:'Литва',CZ:'Чехия',ES:'Испания'};
+const LANG_BY={NL:'nl',BE:'nl',PL:'pl',DE:'de',AT:'de'};
+const PRESETS=[
+ ['Банкноты',['Lote de billetes de colección','Partij verzamelbankbiljetten','Lot of collectible banknotes','Zestaw banknotów kolekcjonerskich','Posten Sammlerbanknoten']],
+ ['Монеты и банкноты',['Lote de monedas y billetes de colección','Partij verzamelmunten en -bankbiljetten','Lot of collectible coins and banknotes','Zestaw monet i banknotów kolekcjonerskich','Posten Sammlermünzen und -banknoten']],
+ ['Монеты',['Lote de monedas de colección','Partij verzamelmunten','Lot of collectible coins','Zestaw monet kolekcjonerskich','Posten Sammlermünzen']]];
+const CLIENTS=[
+ {name:'MoneyCorner',extra:'',vat:'BE0671802105',street:'Stationsstraat 58',city:'3620 Lanaken',country:'BE',iban:'BE80 7340 4357 9277'},
+ {name:'Pmh. Enibas',extra:'',vat:'NL001360365B31',street:'Laan van nieuw Blankenburg 378',city:'3181 AN Rozenburg',country:'NL',iban:''},
+ {name:'Firma Handlowo-Usługowa "Martin" Marcin Przewoźnik',extra:'NIP: 632-179-61-87 · REGON: 240088428',vat:'PL6321796187',street:'Al. M.J. Piłsudskiego 44/7',city:'43-609 Jaworzno',country:'PL',iban:''}];
+const SELLER0={name:'VALERIIA KRIUCHKOVA',nif:'Z4073519V',vat:'ES Z4073519V',addr:'C. IFAC 33, 46024 València',iban:'ES75 0182 0517 6302 0169 2551',bic:'BBVAESMM',bank:'BBVA (Banco Bilbao Vizcaya Argentaria)'};
+const KNOWN=['001-11-2026','001-12-2026','002-12-2026'];
+const SEED=[
+ {num:'001-12-2026',date:'2026-12-04',lang:'nl',buyer:{...CLIENTS[1]},items:[{p:1,es:'',tr:'',qty:1,price:500}],vat:0,paid:false,method:'transfer',pdate:'2026-12-04',due:'',qr:false,total:500,saved:1},
+ {num:'002-12-2026',date:'2026-12-04',lang:'nl',buyer:{...CLIENTS[0]},items:[{p:0,es:'',tr:'',qty:1,price:2000}],vat:0,paid:false,method:'transfer',pdate:'2026-12-04',due:'',qr:true,total:2000,saved:1}];
+const addSeed=()=>{SEED.forEach(s=>{if(!hist.some(h=>h.num===s.num))hist.push(JSON.parse(JSON.stringify(s)))})};
+
+const T={
+es:{t:'FACTURA',n:'Número de factura',d:['FECHA DE EXPEDICIÓN','FECHA DE OPERACIÓN','MONEDA'],s:'EXPEDIDOR',b:'DESTINATARIO',sv:'NIF-IVA',bv:'NIF-UE',self:'Trabajador autónomo',c:['POS.','DESCRIPCIÓN','CANT.','PRECIO UNITARIO','IMPORTE'],base:'Base imponible',vat:'IVA',ex:'exento',tot:'TOTAL FACTURA',reg:'RÉGIMEN FISCAL Y PAGO',pay:'PAGO',bank:'DATOS BANCARIOS',bl:['Beneficiario','IBAN','BIC / SWIFT','Banco','Concepto'],qr:'Escanee el código QR con la app de su banco para pagar (código QR SEPA / EPC).',sig:['Firma y sello del vendedor','Firma del comprador'],ref:'Factura',
+ exT:v=>`<b>Operación exenta de IVA:</b> entrega intracomunitaria de bienes, exenta conforme al artículo 25 de la Ley 37/1992 del IVA y al artículo 6.1.j) del Real Decreto 1619/2012. Destinatario identificado a efectos del IVA en otro Estado miembro: NIF-UE ${v}.`,
+ m:{cash:'efectivo',transfer:'transferencia bancaria'},paid:(m,a,d)=>`<b>Forma de pago:</b> ${m}. Importe de ${a} pagado el ${d}.`,unpaid:a=>`<b>Estado del pago:</b> pendiente de pago. Importe a pagar: ${a}. Forma de pago: transferencia bancaria.`,due:d=>` Vencimiento: ${d}.`},
+nl:{ban:'KOPIE — VERTALING VAN FACTUUR NR. ',t:'FACTUUR',n:'Factuurnummer',d:['FACTUURDATUM','LEVERINGSDATUM','VALUTA'],s:'VERKOPER',b:'KOPER',sv:'Btw-id',bv:'Btw-id',self:'Zelfstandige (autónomo)',c:['NR.','OMSCHRIJVING','AANTAL','EENHEIDSPRIJS','BEDRAG'],base:'Maatstaf van heffing',vat:'Btw',ex:'vrijgesteld',tot:'TOTAAL FACTUUR',reg:'GROND VOOR VRIJSTELLING EN BETALING',pay:'BETALING',bank:'BANKGEGEVENS',bl:['Begunstigde','IBAN','BIC / SWIFT','Bank','Omschrijving'],qr:'Scan de QR-code met uw bankapp om te betalen (SEPA / EPC QR-code).',sig:['Handtekening en stempel verkoper','Handtekening koper'],
+ exT:v=>`<b>Vrijgesteld van Spaanse btw:</b> intracommunautaire levering van goederen, vrijgesteld op grond van art. 25 van de Spaanse btw-wet (Ley 37/1992) en art. 6.1.j) van het Spaanse facturatiebesluit (Real Decreto 1619/2012). Afnemer geïdentificeerd voor btw-doeleinden in een andere lidstaat: btw-id ${v}.`,
+ m:{cash:'contant',transfer:'bankoverschrijving'},paid:(m,a,d)=>`<b>Betaalwijze:</b> ${m}. Bedrag van ${a} betaald op ${d}.`,unpaid:a=>`<b>Betalingsstatus:</b> onbetaald. Te betalen bedrag: ${a}. Betaalwijze: bankoverschrijving.`,due:d=>` Vervaldatum: ${d}.`},
+en:{ban:'COPY — TRANSLATION OF INVOICE NO. ',t:'INVOICE',n:'Invoice number',d:['ISSUE DATE','DATE OF SUPPLY','CURRENCY'],s:'SELLER',b:'BUYER',sv:'VAT ID',bv:'VAT ID',self:'Self-employed (autónomo)',c:['NO.','DESCRIPTION','QTY','UNIT PRICE','AMOUNT'],base:'Taxable amount',vat:'VAT',ex:'exempt',tot:'INVOICE TOTAL',reg:'VAT EXEMPTION AND PAYMENT',pay:'PAYMENT',bank:'BANK DETAILS',bl:['Beneficiary','IBAN','BIC / SWIFT','Bank','Reference'],qr:'Scan the QR code with your banking app to pay (SEPA / EPC QR code).',sig:["Seller's signature and stamp","Buyer's signature"],
+ exT:v=>`<b>Exempt from Spanish VAT:</b> intra-Community supply of goods, exempt under Article 25 of the Spanish VAT Act (Ley 37/1992) and Article 6.1.j) of the Spanish Invoicing Regulation (Real Decreto 1619/2012). Customer identified for VAT purposes in another Member State: VAT ID ${v}.`,
+ m:{cash:'cash',transfer:'bank transfer'},paid:(m,a,d)=>`<b>Payment method:</b> ${m}. Amount of ${a} paid on ${d}.`,unpaid:a=>`<b>Payment status:</b> unpaid. Amount due: ${a}. Payment method: bank transfer.`,due:d=>` Due date: ${d}.`},
+pl:{ban:'KOPIA — TŁUMACZENIE FAKTURY NR ',t:'FAKTURA',n:'Numer faktury',d:['DATA WYSTAWIENIA','DATA WYKONANIA TRANSAKCJI','WALUTA'],s:'SPRZEDAWCA',b:'NABYWCA',sv:'VAT-UE',bv:'VAT-UE',self:'Działalność gospodarcza (autónomo)',c:['LP.','OPIS','ILOŚĆ','CENA JEDNOSTKOWA','WARTOŚĆ'],base:'Podstawa opodatkowania',vat:'VAT',ex:'zwolnione',tot:'RAZEM DO ZAPŁATY',reg:'PODSTAWA ZWOLNIENIA I PŁATNOŚĆ',pay:'PŁATNOŚĆ',bank:'DANE BANKOWE',bl:['Odbiorca','IBAN','BIC / SWIFT','Bank','Tytuł przelewu'],qr:'Zeskanuj kod QR w aplikacji bankowej, aby zapłacić (kod QR SEPA / EPC).',sig:['Podpis i pieczęć sprzedawcy','Podpis nabywcy'],
+ exT:v=>`<b>Transakcja zwolniona z hiszpańskiego VAT:</b> wewnątrzwspólnotowa dostawa towarów, zwolniona na podstawie art. 25 hiszpańskiej ustawy o VAT (Ley 37/1992) oraz art. 6.1.j) hiszpańskiego rozporządzenia o fakturach (Real Decreto 1619/2012). Nabywca zarejestrowany jako podatnik VAT w innym państwie członkowskim: VAT-UE ${v}.`,
+ m:{cash:'gotówka',transfer:'przelew bankowy'},paid:(m,a,d)=>`<b>Forma płatności:</b> ${m}. Kwota ${a} zapłacona dnia ${d}.`,unpaid:a=>`<b>Status płatności:</b> nieopłacona. Kwota do zapłaty: ${a}. Forma płatności: przelew bankowy.`,due:d=>` Termin płatności: ${d}.`},
+de:{ban:'KOPIE — ÜBERSETZUNG DER RECHNUNG NR. ',t:'RECHNUNG',n:'Rechnungsnummer',d:['RECHNUNGSDATUM','LEISTUNGSDATUM','WÄHRUNG'],s:'VERKÄUFER',b:'KÄUFER',sv:'USt-IdNr.',bv:'USt-IdNr.',self:'Selbstständig (autónomo)',c:['POS.','BESCHREIBUNG','MENGE','EINZELPREIS','BETRAG'],base:'Bemessungsgrundlage',vat:'MwSt.',ex:'steuerfrei',tot:'RECHNUNGSBETRAG',reg:'STEUERBEFREIUNG UND ZAHLUNG',pay:'ZAHLUNG',bank:'BANKVERBINDUNG',bl:['Empfänger','IBAN','BIC / SWIFT','Bank','Verwendungszweck'],qr:'Scannen Sie den QR-Code mit Ihrer Banking-App, um zu bezahlen (SEPA-/EPC-QR-Code).',sig:['Unterschrift und Stempel des Verkäufers','Unterschrift des Käufers'],
+ exT:v=>`<b>Von der spanischen Mehrwertsteuer befreit:</b> innergemeinschaftliche Lieferung von Gegenständen, steuerfrei gemäß Art. 25 des spanischen Umsatzsteuergesetzes (Ley 37/1992) und Art. 6.1.j) der spanischen Rechnungsverordnung (Real Decreto 1619/2012). Leistungsempfänger in einem anderen Mitgliedstaat für Umsatzsteuerzwecke registriert: USt-IdNr. ${v}.`,
+ m:{cash:'bar',transfer:'Banküberweisung'},paid:(m,a,d)=>`<b>Zahlungsart:</b> ${m}. Betrag von ${a} bezahlt am ${d}.`,unpaid:a=>`<b>Zahlungsstatus:</b> offen. Zu zahlender Betrag: ${a}. Zahlungsart: Banküberweisung.`,due:d=>` Fällig am: ${d}.`}};
+
+/* ---------- state ---------- */
+let seller={...SELLER0}, hist=[], numTouched=false, S;
+function blank(){return{num:'',date:today(),lang:'nl',buyer:{...CLIENTS[0]},items:[{p:0,es:'',tr:'',qty:1,price:0}],vat:0,paid:false,method:'transfer',pdate:today(),due:'',qr:true}}
+
+/* ---------- storage: on this phone ---------- */
+const LS='invoice-app-v1';
+function lsGet(){try{return JSON.parse(localStorage.getItem(LS)||'{}')}catch(e){return{}}}
+function lsPut(o){try{localStorage.setItem(LS,JSON.stringify({...lsGet(),...o}));return true}catch(e){return false}}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+function saveSeller(){lsPut({seller})}
+function saveInvoice(){
+  const rec=JSON.parse(JSON.stringify(S)); rec.total=totals().total; rec.saved=Date.now();
+  hist=hist.filter(h=>h.num!==rec.num).concat(rec);
+  if(!lsPut({hist}))flash('Не удалось сохранить на телефоне',1);
+  renderHist();
+}
+
+/* ---------- numbering ---------- */
+function suggestNum(){
+  const [y,m]=S.date.split('-'); const suf='-'+m+'-'+y;
+  const used=KNOWN.concat(hist.map(h=>h.num)).filter(n=>n&&n.endsWith(suf)).map(n=>parseInt(n,10)||0);
+  S.num=String((used.length?Math.max(...used):0)+1).padStart(3,'0')+suf; $('fNum').value=S.num;
+}
+
+/* ---------- form ---------- */
+const bind=(id,fn,ev='input')=>$(id).addEventListener(ev,e=>{fn(e.target);render()});
+function fillSeller(){$('sName').value=seller.name;$('sNif').value=seller.nif;$('sVat').value=seller.vat;$('sAddr').value=seller.addr;$('sIban').value=seller.iban;$('sBic').value=seller.bic;$('sBank').value=seller.bank}
+let sellerT;
+[['sName','name'],['sNif','nif'],['sVat','vat'],['sAddr','addr'],['sIban','iban'],['sBic','bic'],['sBank','bank']].forEach(([id,k])=>bind(id,el=>{seller[k]=el.value;clearTimeout(sellerT);sellerT=setTimeout(saveSeller,800)}));
+$('bCountry').innerHTML=Object.keys(COUNTRIES).map(k=>`<option value="${k}">${CRU[k]}</option>`).join('');
+let CLIST=[...CLIENTS];
+function clientOpts(){
+  const all=[...CLIENTS];hist.forEach(h=>{if(h.buyer&&h.buyer.name&&!all.some(c=>c.name===h.buyer.name))all.push(h.buyer)});
+  CLIST=all;
+  $('fClient').innerHTML='<option value="">Клиенты…</option>'+all.map((c,i)=>`<option value="${i}">${esc(c.name.slice(0,40))}</option>`).join('')+'<option value="new">+ Новый клиент</option>';
+}
+$('fClient').addEventListener('change',e=>{const v=e.target.value;if(v==='')return;
+  if(v==='new')S.buyer={name:'',extra:'',vat:'',street:'',city:'',country:'NL',iban:''};
+  else{const c=CLIST[+v];if(!c)return;S.buyer={name:'',extra:'',vat:'',street:'',city:'',country:'NL',iban:'',...JSON.parse(JSON.stringify(c))};}
+  S.lang=LANG_BY[S.buyer.country]||'en';fillForm();render();$('fClient').value='';
+  flash(v==='new'?'Новый клиент — заполните данные':'Выбран: '+S.buyer.name)});
+[['bName','name'],['bExtra','extra'],['bVat','vat'],['bStreet','street'],['bCity','city'],['bIban','iban']].forEach(([id,k])=>bind(id,el=>S.buyer[k]=el.value));
+bind('bCountry',el=>{S.buyer.country=el.value;S.lang=LANG_BY[el.value]||'en';$('fLang').value=S.lang},'change');
+bind('fNum',el=>{S.num=el.value.trim();numTouched=true});
+bind('fDate',el=>{S.date=el.value||today();if(!numTouched)suggestNum()},'change');
+bind('fLang',el=>S.lang=el.value,'change');
+bind('fVat',el=>S.vat=+el.value,'change');
+bind('pMethod',el=>S.method=el.value,'change');
+bind('pDate',el=>S.pdate=el.value,'change');
+bind('pDue',el=>S.due=el.value,'change');
+bind('pQr',el=>S.qr=el.checked,'change');
+$('segPaid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.paid=b.dataset.v==='yes';fillForm();render()});
+
+function drawItems(){
+  $('items').innerHTML=S.items.map((it,i)=>`<div class="item" data-i="${i}">
+   <label>Описание<select data-k="p">${PRESETS.map((p,j)=>`<option value="${j}" ${it.p===j?'selected':''}>${p[0]}</option>`).join('')}<option value="-1" ${it.p===-1?'selected':''}>Своё описание…</option></select></label>
+   ${it.p===-1?`<label>По-испански<input data-k="es" value="${esc(it.es)}"></label><label>Перевод<input data-k="tr" value="${esc(it.tr)}" placeholder="на язык перевода"></label>`:''}
+   <div class="row3"><label>Цена, €<input data-k="price" inputmode="decimal" value="${esc(it.price||'')}" placeholder="0,00"></label><label>Кол-во<input data-k="qty" inputmode="numeric" value="${esc(it.qty)}"></label>
+   <label>&nbsp;${S.items.length>1?`<button class="btn sm" data-del style="display:block;width:100%;margin-top:4px;min-height:44px">Удалить</button>`:''}</label></div></div>`).join('');
+}
+$('items').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k||k==='p')return;S.items[+e.target.closest('.item').dataset.i][k]=e.target.value;render()});
+$('items').addEventListener('change',e=>{if(e.target.dataset.k!=='p')return;S.items[+e.target.closest('.item').dataset.i].p=+e.target.value;drawItems();render()});
+$('items').addEventListener('click',e=>{if(!e.target.closest('[data-del]'))return;S.items.splice(+e.target.closest('.item').dataset.i,1);drawItems();render()});
+$('addItem').addEventListener('click',()=>{S.items.push({p:0,es:'',tr:'',qty:1,price:0});drawItems();render()});
+
+function fillForm(){
+  $('fNum').value=S.num;$('fDate').value=S.date;$('fLang').value=S.lang;$('fVat').value=String(S.vat);
+  const b=S.buyer;$('bName').value=b.name;$('bExtra').value=b.extra||'';$('bVat').value=b.vat;$('bStreet').value=b.street;$('bCity').value=b.city;$('bCountry').value=b.country;$('bIban').value=b.iban||'';
+  document.querySelectorAll('#segPaid button').forEach(x=>x.setAttribute('aria-pressed',String((x.dataset.v==='yes')===S.paid)));
+  $('paidBox').hidden=!S.paid;$('dueBox').hidden=S.paid;$('pMethod').value=S.method;$('pDate').value=S.pdate;$('pDue').value=S.due;$('pQr').checked=S.qr;
+  drawItems();clientOpts();
+}
+
+/* ---------- invoice ---------- */
+function totals(){const base=S.items.reduce((s,it)=>s+num(it.qty)*num(it.price),0);const vat=Math.round(base*S.vat)/100;return{base,vat,total:base+vat}}
+function vatOk(v){v=v.replace(/[\s.-]/g,'').toUpperCase();
+  if(/^BE0?\d{9}$/.test(v)){const d=v.replace(/^BE0?/,'').padStart(10,'0');return 97-(+d.slice(0,8))%97===+d.slice(8)}
+  return /^[A-Z]{2}[0-9A-Z]{8,12}$/.test(v)}
+function ibanOk(i){i=i.replace(/\s/g,'').toUpperCase();if(!/^[A-Z]{2}\d{2}[A-Z0-9]{8,30}$/.test(i))return false;
+  const s=i.slice(4)+i.slice(0,4);let r=0;for(const ch of s){const v=isNaN(ch)?ch.charCodeAt(0)-55:+ch;r=+(String(r)+v)%97}return r===1}
+function epc(){const t=totals();const ib=seller.iban.replace(/\s/g,'').toUpperCase();
+  return['BCD','002','1','SCT',seller.bic.trim(),seller.name.slice(0,70),ib,'EUR'+t.total.toFixed(2),'','','Pago de la factura número '+S.num].join('\n')}
+function qrImg(){try{qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8'];const q=qrcode(0,'M');q.addData(epc(),'Byte');q.make();return q.createDataURL(6,0)}catch(e){return''}}
+const showQr=()=>!S.paid&&S.qr;
+const bankShown=()=>!S.paid||S.method==='transfer';
+
+/* Code 128-B barcode of the invoice number */
+const C128='212222 222122 222221 121223 121322 131222 122213 122312 132212 221213 221312 231212 112232 122132 122231 113222 123122 123221 223211 221132 221231 213212 223112 312131 311222 321122 321221 312212 322112 322211 212123 212321 232121 111323 131123 131321 112313 132113 132311 211313 231113 231311 112133 112331 132131 113123 113321 133121 313121 211331 231131 213113 213311 213131 311123 311321 331121 312113 312311 332111 314111 221411 431111 111224 111422 121124 121421 141122 141221 112214 112412 122114 122411 142112 142211 241211 221114 413111 241112 134111 111242 121142 121241 114212 124112 124211 411212 421112 421211 212141 214121 412121 111143 111341 131141 114113 114311 411113 411311 113141 114131 311141 411131 211412 211214 211232'.split(' ');
+let BC={k:'',u:'',w:0};
+function barcode(txt){
+  txt=String(txt||'').replace(/[^\x20-\x7e]/g,'');if(!txt)return BC={k:'',u:'',w:0};if(BC.k===txt)return BC;
+  try{const codes=[104,...[...txt].map(c=>c.charCodeAt(0)-32)];let s=104;codes.slice(1).forEach((c,i)=>s+=c*(i+1));codes.push(s%97);
+  const pat=codes.map(c=>C128[c]).join('')+'2331112';const q=10,mods=[...pat].reduce((a,b)=>a+ +b,0)+2*q,k=4,H=42*k/1.5|0;
+  const cv=document.createElement('canvas');cv.width=mods*k;cv.height=H;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,H);x.fillStyle='#000';
+  let p=q;[...pat].forEach((w,i)=>{w=+w;if(i%2===0)x.fillRect(p*k,0,w*k,H);p+=w});
+  BC={k:txt,u:cv.toDataURL('image/png'),w:mods*1.5};}catch(e){BC={k:'',u:'',w:0}}return BC}
+
+let QR='';
+function page(L,copy){
+  const t=T[L],li=LANGS.indexOf(L),b=S.buyer,tt=totals(),cn=(COUNTRIES[b.country]||[b.country])[li]||'',sc=COUNTRIES.ES[li];
+  const desc=it=>it.p===-1?(copy?(it.tr||it.es):it.es):PRESETS[it.p][1][li];
+  const vatTxt=S.vat?money(tt.vat):money(0)+' ('+t.ex+')';
+  const vatLbl=S.vat?t.vat+' '+S.vat+' %':t.vat;
+  const pay=S.paid?t.paid(t.m[S.method],money(tt.total),fd(S.pdate)):t.unpaid(money(tt.total))+(S.due?t.due(fd(S.due)):'');
+  const bk=bankShown()?`<div class="lb sec">${t.bank}</div><div class="bank"><dl>${[seller.name,`<b>${esc(seller.iban)}</b>`,esc(seller.bic),esc(seller.bank),esc((t.ref||'Factura')+' '+S.num)].map((v,i)=>`<dt>${t.bl[i]}</dt><dd>${i?v:esc(v)}</dd>`).join('')}</dl>${showQr()&&QR?`<img alt="QR" src="${QR}">`:''}</div>${showQr()&&QR?`<div class="qn">${t.qr}</div>`:''}`:'';
+  return `<div class="pg">${copy?`<div class="ban">${t.ban}${esc(S.num)}</div>`:''}
+  <div class="hd"><h3>${t.t}</h3><div class="n">${barcode(S.num).u?`<img class="bc" alt="" src="${BC.u}" style="width:${BC.w}px">`:''}${t.n}<b>${esc(S.num)}</b></div></div>
+  <div class="dt">${[fd(S.date),fd(S.date),'EUR'].map((v,i)=>`<div><div class="lb">${t.d[i]}</div>${v}</div>`).join('')}</div>
+  <div class="pt"><div><div class="lb">${t.s}</div><b>${esc(seller.name)}</b>NIF: ${esc(seller.nif)}<br>${t.sv}: ${esc(seller.vat)}<br>${esc(seller.addr)}, ${sc}<br>${t.self}</div>
+  <div><div class="lb">${t.b}</div><b>${esc(b.name)}</b>${b.extra?esc(b.extra)+'<br>':''}${b.vat?`${t.bv}: ${esc(b.vat)}<br>`:''}${esc(b.street)}<br>${esc(b.city)}${cn?', '+cn:''}${b.iban?'<br>IBAN: '+esc(b.iban):''}</div></div>
+  <table><tr>${t.c.map((c,i)=>`<th class="${i>1?'r':''}" style="${i===0?'width:44px':''}">${c}</th>`).join('')}</tr>
+  ${S.items.map((it,i)=>`<tr><td>${i+1}</td><td>${esc(desc(it))}</td><td class="r">${esc(num(it.qty))}</td><td class="r">${money(num(it.price))}</td><td class="r">${money(num(it.qty)*num(it.price))}</td></tr>`).join('')}</table>
+  <table class="tot"><tr><td>${t.base}</td><td class="r">${money(tt.base)}</td></tr><tr><td>${vatLbl}</td><td class="r">${vatTxt}</td></tr><tr class="g"><td>${t.tot}</td><td class="r">${money(tt.total)}</td></tr></table>
+  <div class="lb sec">${S.vat?t.pay:t.reg}</div>
+  ${S.vat?'':`<p>${t.exT(esc(b.vat||'—'))}</p>`}<p>${pay}</p>${bk}
+  <div class="sg"><div>${t.sig[0]}</div><div>${t.sig[1]}</div></div></div>`;
+}
+function pagesHtml(){QR=showQr()?qrImg():'';const out=[page('es',false)];if(S.lang)out.push(page(S.lang,true));return out}
+function render(){
+  const ps=pagesHtml();
+  $('sheets').innerHTML=ps.map(p=>`<div class="sheetBox">${p}</div>`).join('');
+  fit();
+  const tt=totals();$('totTxt').textContent='Итого '+money(tt.total);
+  $('capTxt').textContent=S.lang?'2 страницы: испанский + перевод':'1 страница';
+  const h=[];if(S.buyer.vat&&!vatOk(S.buyer.vat))h.push('Проверьте НДС-номер покупателя.');
+  if(!S.vat&&!S.buyer.vat)h.push('Для освобождения 0 % нужен НДС-номер покупателя.');
+  if(S.buyer.country==='ES'&&!S.vat)h.push('Покупатель из Испании: освобождение для поставки внутри ЕС не подходит.');
+  if(!ibanOk(seller.iban))h.push('Ваш IBAN не проходит проверку.');
+  if(showQr()&&!window.qrcode)h.push('QR-код не загрузился: откройте приложение один раз с интернетом.');
+  $('vatHint').textContent=h.join(' ');$('vatHint').className='hint'+(h.length?' err':'');
+}
+function fit(){document.querySelectorAll('.sheetBox').forEach(bx=>{const pg=bx.firstElementChild;const k=bx.clientWidth/794;pg.style.transform=`scale(${k})`;bx.style.height=pg.offsetHeight*k+'px'})}
+new ResizeObserver(fit).observe($('sheets'));
+
+/* ---------- files: share sheet on iPhone, download elsewhere ---------- */
+async function giveFile(blob,name,type){
+  const file=new File([blob],name,{type});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file],title:name});return 'shared'}
+    catch(e){if(e&&e.name==='AbortError')return 'cancel'}
+  }
+  const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);return 'saved';
+}
+
+/* ---------- actions ---------- */
+let flashT;function flash(t,bad){$('msg').textContent=t;$('msg').style.color=bad?'#c23b2a':'';clearTimeout(flashT);flashT=setTimeout(()=>$('msg').textContent='',6000)}
+async function makePdf(){
+  if(!window.html2canvas||!window.jspdf)throw new Error('lib');
+  const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'a4',compress:true});
+  const host=$('cap');host.innerHTML=pagesHtml().join('');
+  const pgs=[...host.children];
+  for(let i=0;i<pgs.length;i++){
+    const c=await html2canvas(pgs[i],{scale:2.5,backgroundColor:'#fff',logging:false});
+    if(i)doc.addPage();let w=210,h=c.height*210/c.width;if(h>297){w=w*297/h;h=297}
+    doc.addImage(c.toDataURL('image/jpeg',.93),'JPEG',(210-w)/2,0,w,h);
+  }
+  host.innerHTML='';return doc.output('blob');
+}
+$('bPdf').addEventListener('click',async()=>{
+  if(!S.num){flash('Укажите номер счёта',1);return}
+  $('bPdf').disabled=true;flash('Готовлю PDF…');
+  try{
+    const blob=await makePdf();saveInvoice();
+    const r=await giveFile(blob,'Factura_'+S.num.replace(/[^\w.-]/g,'_')+'.pdf','application/pdf');
+    flash(r==='cancel'?'Счёт сохранён, PDF не отправлен':'PDF готов');
+  }catch(e){flash(e&&e.message==='lib'?'Модули PDF не загрузились — откройте приложение один раз с интернетом':'Не получилось: '+(e&&(e.message||e.name)||e),1)}
+  finally{$('bPdf').disabled=false}
+});
+$('bSave').addEventListener('click',()=>{if(!S.num){flash('Укажите номер счёта',1);return}saveInvoice();flash('Счёт '+S.num+' сохранён')});
+$('bNew').addEventListener('click',()=>{S=blank();S.buyer={name:'',extra:'',vat:'',street:'',city:'',country:'NL',iban:''};numTouched=false;suggestNum();fillForm();render();view('form');window.scrollTo(0,0)});
+
+/* ---------- backup ---------- */
+$('bExport').addEventListener('click',async()=>{
+  const data=JSON.stringify({app:'invoices',v:1,exported:new Date().toISOString(),seller,hist},null,1);
+  const r=await giveFile(new Blob([data],{type:'application/json'}),'Invoices_backup_'+today()+'.json','application/json');
+  if(r!=='cancel')flash('Резервная копия готова');
+});
+$('bImport').addEventListener('click',()=>$('fImport').click());
+$('fImport').addEventListener('change',async e=>{
+  const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+  try{const d=JSON.parse(await f.text());if(!d||!Array.isArray(d.hist))throw new Error('format');
+    const m=new Map(hist.map(h=>[h.num,h]));d.hist.forEach(h=>{if(h&&h.num)m.set(String(h.num),h)});hist=[...m.values()];
+    if(d.seller)seller={...SELLER0,...d.seller};
+    lsPut({hist,seller});fillSeller();renderHist();render();flash('Восстановлено счетов: '+d.hist.length);
+  }catch(err){flash('Этот файл не подходит',1)}
+});
+
+/* ---------- history ---------- */
+let HLIST=[];
+function renderHist(){
+  const list=HLIST=[...hist].sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.num||'').localeCompare(a.num||''));
+  $('hCount').textContent=list.length?'('+list.length+')':'';$('hEmpty').hidden=!!list.length;
+  $('hList').innerHTML=list.map((h,i)=>`<button type="button" class="hrow" data-i="${i}"><span><b>${esc(h.num)}</b> · ${esc(h.buyer&&h.buyer.name)}</span><span class="a">${money(h.total||0)}</span><span class="m">${fd(h.date)}</span><span class="tag ${h.paid?'':'u'}">${h.paid?'Оплачен':'Не оплачен'}</span></button>`).join('');
+  clientOpts();
+}
+$('hList').addEventListener('click',e=>{const r=e.target.closest('.hrow');if(!r)return;const h=HLIST[+r.dataset.i];if(!h)return;
+  try{const c=JSON.parse(JSON.stringify(h));const b0=blank();
+  S={...b0,...c,buyer:{...b0.buyer,...(c.buyer||{})},items:Array.isArray(c.items)&&c.items.length?c.items:b0.items};
+  numTouched=true;view('form');fillForm();render();window.scrollTo(0,0);flash('Открыт '+S.num+' — правки сохраняются под тем же номером')}
+  catch(err){flash('Не удалось открыть счёт: '+(err&&err.message||err),1)}});
+function view(v){$('vForm').hidden=v!=='form';$('vHist').hidden=v!=='hist';$('tNew').setAttribute('aria-selected',String(v==='form'));$('tHist').setAttribute('aria-selected',String(v==='hist'));if(v==='form')requestAnimationFrame(fit)}
+$('tNew').addEventListener('click',()=>{view('form');window.scrollTo(0,0)});
+$('tHist').addEventListener('click',()=>{renderHist();view('hist');window.scrollTo(0,0)});
+
+/* ---------- start ---------- */
+const ls=lsGet();if(ls.seller)seller={...SELLER0,...ls.seller};if(Array.isArray(ls.hist))hist=ls.hist;addSeed();
+S=blank();suggestNum();fillSeller();fillForm();renderHist();render();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
