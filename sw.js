@@ -1,5 +1,5 @@
 // Offline cache for "Счета с QR-кодом". Bump VERSION after changing any file.
-const VERSION = 'invoices-v2';
+const VERSION = 'invoices-v3';
 const LOCAL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 const LIBS = [
   'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js',
