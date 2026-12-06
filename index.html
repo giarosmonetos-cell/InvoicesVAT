@@ -93,6 +93,19 @@ input:focus-visible,select:focus-visible,button:focus-visible,textarea:focus-vis
 .pg .sg{display:flex;justify-content:space-between;gap:48px;margin-top:auto;padding-top:56px}
 .pg .sg div{flex:1;border-top:1px solid #9aa7a1;padding-top:6px;font-size:8px;color:#7a8781;text-transform:uppercase;letter-spacing:.7px}
 .pg .ft{display:flex;justify-content:space-between;gap:16px;margin-top:22px;padding-top:9px;border-top:1px solid #e3e9e6;font-size:8.5px;color:#9aa7a1}
+.pg .sum{position:relative}
+.pg .stamp{position:absolute;left:34px;top:0;transform:rotate(-12deg);border:3px solid #1f7a4d;color:#1f7a4d;border-radius:10px;padding:9px 20px 8px;text-align:center;font-weight:700;letter-spacing:4px;font-size:28px;line-height:1;opacity:.88}
+.pg .stamp small{display:block;font-size:10.5px;letter-spacing:1.5px;margin-top:6px}
+.rg{width:794px;min-height:1123px;background:#fff;color:#1b2420;padding:0 48px 34px;font:11px/1.4 Arial,Helvetica,sans-serif;border-top:10px solid #0f5b45;display:flex;flex-direction:column}
+.rg h3{font-size:21px;color:#0f5b45;margin:30px 0 6px;letter-spacing:1.5px}
+.rg .sub{color:#5b6a64;font-size:10.5px;margin-bottom:18px}
+.rg table{width:100%;border-collapse:collapse}
+.rg th{background:#0f5b45;color:#fff;font-size:7.5px;letter-spacing:.7px;text-transform:uppercase;text-align:left;padding:8px 6px}
+.rg td{padding:7px 6px;border-bottom:1px solid #e3e9e6;font-size:9.5px;vertical-align:top}
+.rg .r{text-align:right;white-space:nowrap}
+.rg tr.t td{font-weight:700;border-top:2px solid #0f5b45;border-bottom:0;background:#f4f7f6;padding:9px 6px}
+.rg .rs{display:flex;gap:24px;justify-content:flex-end;margin-top:12px;font-size:10.5px;color:#3c4843}
+.rg .ft{margin-top:auto;padding-top:9px;border-top:1px solid #e3e9e6;font-size:8.5px;color:#9aa7a1;display:flex;justify-content:space-between}
 #vHist{max-width:900px;margin:auto;padding:8px max(4vw,16px) 24px}
 .hrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px;cursor:pointer;width:100%;text-align:left}
 .hrow b{font-weight:600}
@@ -138,6 +151,7 @@ input:focus-visible,select:focus-visible,button:focus-visible,textarea:focus-vis
     </div>
     <label>Улица, дом<input id="bStreet"></label>
     <label>Индекс и город<input id="bCity"></label>
+    <div class="row"><label>Телефон<input id="bTel" type="tel"></label><label>Email<input id="bMail" type="email"></label></div>
     <label>IBAN покупателя (необязательно)<input id="bIban"></label>
     <p class="hint" id="vatHint"></p>
   </div>
@@ -161,11 +175,18 @@ input:focus-visible,select:focus-visible,button:focus-visible,textarea:focus-vis
         <label>Способ<select id="pMethod"><option value="cash">Наличными</option><option value="transfer">Переводом</option></select></label>
         <label>Дата оплаты<input id="pDate" type="date"></label>
       </div>
+      <label style="display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px"><input type="checkbox" id="pStamp" checked style="width:22px;height:22px;min-height:0;margin:0"> Штамп «Оплачено» на счёте</label>
     </div>
     <div id="dueBox">
       <label>Срок оплаты (необязательно)<input id="pDue" type="date"></label>
       <label style="display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px"><input type="checkbox" id="pQr" checked style="width:22px;height:22px;min-height:0;margin:0"> QR-код для оплаты переводом</label>
     </div>
+  </div>
+
+  <div class="card">
+    <h2>Отправить клиенту</h2>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="sendMail">✉️ По почте</button><button class="btn" id="sendWa">💬 WhatsApp</button></div>
+    <p class="hint" id="sendHint"></p>
   </div>
 
   <details class="card" id="sellerBox">
@@ -175,6 +196,7 @@ input:focus-visible,select:focus-visible,button:focus-visible,textarea:focus-vis
     <label>Адрес<input id="sAddr"></label>
     <label>IBAN<input id="sIban"></label>
     <div class="row"><label>BIC<input id="sBic"></label><label>Банк<input id="sBank"></label></div>
+    <div class="row"><label>Телефон<input id="sTel" type="tel" autocomplete="tel"></label><label>Email<input id="sMail" type="email" autocomplete="email"></label></div>
     <p class="hint">Сохраняются автоматически на этом телефоне.</p>
   </details>
 </section>
@@ -186,6 +208,15 @@ input:focus-visible,select:focus-visible,button:focus-visible,textarea:focus-vis
 </main>
 
 <main id="vHist" hidden>
+  <div class="card" style="margin-bottom:16px">
+    <h2>Реестр счетов</h2>
+    <label>Период<select id="rType"><option value="m">Месяц</option><option value="q">Квартал</option><option value="y">Год</option><option value="c">Свой период</option></select></label>
+    <div id="rbM"><label>Месяц<input id="rMonth" type="month"></label></div>
+    <div id="rbQ" class="row" hidden><label id="rQl">Квартал<select id="rQ"><option value="1">I (янв–мар)</option><option value="2">II (апр–июн)</option><option value="3">III (июл–сен)</option><option value="4">IV (окт–дек)</option></select></label><label>Год<input id="rYear" inputmode="numeric" maxlength="4"></label></div>
+    <div id="rbC" class="row" hidden><label>С<input id="rFrom" type="date"></label><label>По<input id="rTo" type="date"></label></div>
+    <p class="hint" id="rInfo"></p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px"><button class="btn pri" id="rPdf">Реестр PDF</button><button class="btn" id="rCsv">Таблица CSV (Excel)</button></div>
+  </div>
   <div id="hList"></div>
   <p class="hint" id="hEmpty">Счета появятся здесь после скачивания PDF или сохранения.</p>
   <div class="backup">
@@ -229,7 +260,7 @@ const CLIENTS=[
  {name:'MoneyCorner',extra:'',vat:'BE0671802105',street:'Stationsstraat 58',city:'3620 Lanaken',country:'BE',iban:'BE80 7340 4357 9277'},
  {name:'Pmh. Enibas',extra:'',vat:'NL001360365B31',street:'Laan van nieuw Blankenburg 378',city:'3181 AN Rozenburg',country:'NL',iban:''},
  {name:'Firma Handlowo-Usługowa "Martin" Marcin Przewoźnik',extra:'NIP: 632-179-61-87 · REGON: 240088428',vat:'PL6321796187',street:'Al. M.J. Piłsudskiego 44/7',city:'43-609 Jaworzno',country:'PL',iban:''}];
-const SELLER0={name:'VALERIIA KRIUCHKOVA',nif:'Z4073519V',vat:'ES Z4073519V',addr:'C. IFAC 33, 46024 València',iban:'ES75 0182 0517 6302 0169 2551',bic:'BBVAESMM',bank:'BBVA (Banco Bilbao Vizcaya Argentaria)'};
+const SELLER0={name:'VALERIIA KRIUCHKOVA',nif:'Z4073519V',vat:'ES Z4073519V',addr:'C. IFAC 33, 46024 València',iban:'ES75 0182 0517 6302 0169 2551',bic:'BBVAESMM',bank:'BBVA (Banco Bilbao Vizcaya Argentaria)',tel:'',mail:''};
 const KNOWN=['001-11-2026','001-12-2026','002-12-2026'];
 const SEED=[
  {num:'001-12-2026',date:'2026-12-04',lang:'nl',buyer:{...CLIENTS[1]},items:[{p:1,es:'',tr:'',qty:1,price:500}],vat:0,paid:false,method:'transfer',pdate:'2026-12-04',due:'',qr:true,total:500,saved:1},
@@ -255,7 +286,7 @@ de:{ban:'KOPIE — ÜBERSETZUNG DER RECHNUNG NR. ',t:'RECHNUNG',n:'Rechnungsnumm
 
 /* ---------- state ---------- */
 let seller={...SELLER0}, hist=[], numTouched=false, S;
-function blank(){return{num:'',date:today(),lang:'nl',buyer:{...CLIENTS[0]},items:[{p:0,es:'',tr:'',qty:1,price:0}],vat:0,paid:false,method:'transfer',pdate:today(),due:'',qr:true}}
+function blank(){return{num:'',date:today(),lang:'nl',buyer:{...CLIENTS[0]},items:[{p:0,es:'',tr:'',qty:1,price:0}],vat:0,paid:false,method:'transfer',pdate:today(),due:'',qr:true,stamp:true}}
 
 /* ---------- storage: on this phone ---------- */
 const LS='invoice-app-v1';
@@ -279,9 +310,9 @@ function suggestNum(){
 
 /* ---------- form ---------- */
 const bind=(id,fn,ev='input')=>$(id).addEventListener(ev,e=>{fn(e.target);render()});
-function fillSeller(){$('sName').value=seller.name;$('sNif').value=seller.nif;$('sVat').value=seller.vat;$('sAddr').value=seller.addr;$('sIban').value=seller.iban;$('sBic').value=seller.bic;$('sBank').value=seller.bank}
+function fillSeller(){$('sName').value=seller.name;$('sNif').value=seller.nif;$('sVat').value=seller.vat;$('sAddr').value=seller.addr;$('sIban').value=seller.iban;$('sBic').value=seller.bic;$('sBank').value=seller.bank;$('sTel').value=seller.tel||'';$('sMail').value=seller.mail||''}
 let sellerT;
-[['sName','name'],['sNif','nif'],['sVat','vat'],['sAddr','addr'],['sIban','iban'],['sBic','bic'],['sBank','bank']].forEach(([id,k])=>bind(id,el=>{seller[k]=el.value;clearTimeout(sellerT);sellerT=setTimeout(saveSeller,800)}));
+[['sName','name'],['sNif','nif'],['sVat','vat'],['sAddr','addr'],['sIban','iban'],['sBic','bic'],['sBank','bank'],['sTel','tel'],['sMail','mail']].forEach(([id,k])=>bind(id,el=>{seller[k]=el.value;clearTimeout(sellerT);sellerT=setTimeout(saveSeller,800)}));
 $('bCountry').innerHTML=Object.keys(COUNTRIES).map(k=>`<option value="${k}">${CRU[k]}</option>`).join('');
 let CLIST=[...CLIENTS];
 function clientOpts(){
@@ -294,7 +325,7 @@ $('fClient').addEventListener('change',e=>{const v=e.target.value;if(v==='')retu
   else{const c=CLIST[+v];if(!c)return;S.buyer={name:'',extra:'',vat:'',street:'',city:'',country:'NL',iban:'',...JSON.parse(JSON.stringify(c))};}
   S.lang=LANG_BY[S.buyer.country]||'en';fillForm();render();$('fClient').value='';
   flash(v==='new'?'Новый клиент — заполните данные':'Выбран: '+S.buyer.name)});
-[['bName','name'],['bExtra','extra'],['bVat','vat'],['bStreet','street'],['bCity','city'],['bIban','iban']].forEach(([id,k])=>bind(id,el=>S.buyer[k]=el.value));
+[['bName','name'],['bExtra','extra'],['bVat','vat'],['bStreet','street'],['bCity','city'],['bIban','iban'],['bTel','tel'],['bMail','mail']].forEach(([id,k])=>bind(id,el=>S.buyer[k]=el.value));
 bind('bCountry',el=>{S.buyer.country=el.value;S.lang=LANG_BY[el.value]||'en';$('fLang').value=S.lang},'change');
 bind('fNum',el=>{S.num=el.value.trim();numTouched=true});
 bind('fDate',el=>{S.date=el.value||today();if(!numTouched)suggestNum()},'change');
@@ -304,6 +335,7 @@ bind('pMethod',el=>S.method=el.value,'change');
 bind('pDate',el=>S.pdate=el.value,'change');
 bind('pDue',el=>S.due=el.value,'change');
 bind('pQr',el=>S.qr=el.checked,'change');
+bind('pStamp',el=>S.stamp=el.checked,'change');
 $('segPaid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.paid=b.dataset.v==='yes';fillForm();render()});
 
 function drawItems(){
@@ -320,9 +352,9 @@ $('addItem').addEventListener('click',()=>{S.items.push({p:0,es:'',tr:'',qty:1,p
 
 function fillForm(){
   $('fNum').value=S.num;$('fDate').value=S.date;$('fLang').value=S.lang;$('fVat').value=String(S.vat);
-  const b=S.buyer;$('bName').value=b.name;$('bExtra').value=b.extra||'';$('bVat').value=b.vat;$('bStreet').value=b.street;$('bCity').value=b.city;$('bCountry').value=b.country;$('bIban').value=b.iban||'';
+  const b=S.buyer;$('bName').value=b.name;$('bExtra').value=b.extra||'';$('bVat').value=b.vat;$('bStreet').value=b.street;$('bCity').value=b.city;$('bCountry').value=b.country;$('bIban').value=b.iban||'';$('bTel').value=b.tel||'';$('bMail').value=b.mail||'';
   document.querySelectorAll('#segPaid button').forEach(x=>x.setAttribute('aria-pressed',String((x.dataset.v==='yes')===S.paid)));
-  $('paidBox').hidden=!S.paid;$('dueBox').hidden=S.paid;$('pMethod').value=S.method;$('pDate').value=S.pdate;$('pDue').value=S.due;$('pQr').checked=S.qr;
+  $('paidBox').hidden=!S.paid;$('dueBox').hidden=S.paid;$('pMethod').value=S.method;$('pDate').value=S.pdate;$('pDue').value=S.due;$('pQr').checked=S.qr;$('pStamp').checked=S.stamp!==false;
   drawItems();clientOpts();
 }
 
@@ -339,6 +371,9 @@ function qrImg(){try{qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8'];con
 const showQr=()=>!S.paid&&S.qr;
 const bankShown=()=>!S.paid||S.method==='transfer';
 
+const TM={es:['Tel.','Email'],nl:['Tel.','E-mail'],en:['Phone','Email'],pl:['Tel.','E-mail'],de:['Tel.','E-Mail']};
+const ST={es:'PAGADO',nl:'BETAALD',en:'PAID',pl:'ZAPŁACONO',de:'BEZAHLT'};
+const contact=(o,L)=>(o&&o.tel?`<br>${TM[L][0]}: ${esc(o.tel)}`:'')+(o&&o.mail?`<br>${TM[L][1]}: ${esc(o.mail)}`:'');
 /* Code 128-B barcode of the invoice number */
 const C128='212222 222122 222221 121223 121322 131222 122213 122312 132212 221213 221312 231212 112232 122132 122231 113222 123122 123221 223211 221132 221231 213212 223112 312131 311222 321122 321221 312212 322112 322211 212123 212321 232121 111323 131123 131321 112313 132113 132311 211313 231113 231311 112133 112331 132131 113123 113321 133121 313121 211331 231131 213113 213311 213131 311123 311321 331121 312113 312311 332111 314111 221411 431111 111224 111422 121124 121421 141122 141221 112214 112412 122114 122411 142112 142211 241211 221114 413111 241112 134111 111242 121142 121241 114212 124112 124211 411212 421112 421211 212141 214121 412121 111143 111341 131141 114113 114311 411113 411311 113141 114131 311141 411131 211412 211214 211232'.split(' ');
 let BC={k:'',u:'',w:0};
@@ -361,11 +396,11 @@ function page(L,copy,pn,pc){
   return `<div class="pg">${copy?`<div class="ban">${t.ban}${esc(S.num)}</div>`:''}
   <div class="hd"><div><div class="ttl">${t.t}</div><div class="sn">${esc(seller.name)} · ${t.self}</div></div><div class="n">${barcode(S.num).u?`<img class="bc" alt="" src="${BC.u}" style="width:${BC.w}px">`:''}<div class="nl">${t.n}</div><b>${esc(S.num)}</b></div></div>
   <div class="dt">${[fd(S.date),fd(S.date),'EUR'].map((v,i)=>`<div><div class="lb">${t.d[i]}</div>${v}</div>`).join('')}</div>
-  <div class="pt"><div><div class="lb">${t.s}</div><b>${esc(seller.name)}</b>NIF: ${esc(seller.nif)}<br>${t.sv}: ${esc(seller.vat)}<br>${esc(seller.addr)}, ${sc}</div>
-  <div><div class="lb">${t.b}</div><b>${esc(b.name)}</b>${b.extra?esc(b.extra)+'<br>':''}${b.vat?`${t.bv}: ${esc(b.vat)}<br>`:''}${esc(b.street)}<br>${esc(b.city)}${cn?', '+cn:''}${b.iban?'<br>IBAN: '+esc(b.iban):''}</div></div>
+  <div class="pt"><div><div class="lb">${t.s}</div><b>${esc(seller.name)}</b>NIF: ${esc(seller.nif)}<br>${t.sv}: ${esc(seller.vat)}<br>${esc(seller.addr)}, ${sc}${contact(seller,L)}</div>
+  <div><div class="lb">${t.b}</div><b>${esc(b.name)}</b>${b.extra?esc(b.extra)+'<br>':''}${b.vat?`${t.bv}: ${esc(b.vat)}<br>`:''}${esc(b.street)}<br>${esc(b.city)}${cn?', '+cn:''}${b.iban?'<br>IBAN: '+esc(b.iban):''}${contact(b,L)}</div></div>
   <table class="it"><tr>${t.c.map((c,i)=>`<th class="${i>1?'r':''}" style="${i===0?'width:44px':''}">${c}</th>`).join('')}</tr>
   ${S.items.map((it,i)=>`<tr><td>${i+1}</td><td>${esc(desc(it))}</td><td class="r">${esc(num(it.qty))}</td><td class="r">${money(num(it.price))}</td><td class="r">${money(num(it.qty)*num(it.price))}</td></tr>`).join('')}</table>
-  <table class="tot"><tr><td>${t.base}</td><td class="r">${money(tt.base)}</td></tr><tr><td>${vatLbl}</td><td class="r">${vatTxt}</td></tr><tr class="g"><td>${t.tot}</td><td class="r">${money(tt.total)}</td></tr></table>
+  <div class="sum">${S.paid&&S.stamp!==false?`<div class="stamp">${ST[L]}<small>${fd(S.pdate)}</small></div>`:''}<table class="tot"><tr><td>${t.base}</td><td class="r">${money(tt.base)}</td></tr><tr><td>${vatLbl}</td><td class="r">${vatTxt}</td></tr><tr class="g"><td>${t.tot}</td><td class="r">${money(tt.total)}</td></tr></table></div>
   <div class="lb sec">${S.vat?t.pay:t.reg}</div>
   ${S.vat?'':`<p>${t.exT(esc(b.vat||'—'))}</p>`}<p>${pay}</p>${bk}
   <div class="sg"><div>${t.sig[0]}</div><div>${t.sig[1]}</div></div>
@@ -383,7 +418,9 @@ function render(){
   if(S.buyer.country==='ES'&&!S.vat)h.push('Покупатель из Испании: освобождение для поставки внутри ЕС не подходит.');
   if(!ibanOk(seller.iban))h.push('Ваш IBAN не проходит проверку.');
   if(showQr()&&!window.qrcode)h.push('QR-код не загрузился: откройте приложение один раз с интернетом.');
-  $('vatHint').textContent=h.join(' ');$('vatHint').className='hint'+(h.length?' err':'');
+  $('vatHint').textContent=h.join(' ');
+  const to=[S.buyer.mail&&'email '+S.buyer.mail,S.buyer.tel&&'тел. '+S.buyer.tel].filter(Boolean);
+  $('sendHint').textContent=(to.length?'Кому: '+to.join(' · ')+'. ':'Добавьте email или телефон покупателя. ')+'PDF прикрепится к сообщению, текст — на языке перевода.';$('vatHint').className='hint'+(h.length?' err':'');
 }
 function fit(){document.querySelectorAll('.sheetBox').forEach(bx=>{const pg=bx.firstElementChild;const k=bx.clientWidth/794;pg.style.transform=`scale(${k})`;bx.style.height=pg.offsetHeight*k+'px'})}
 new ResizeObserver(fit).observe($('sheets'));
@@ -442,6 +479,92 @@ $('fImport').addEventListener('change',async e=>{
   }catch(err){flash('Этот файл не подходит',1)}
 });
 
+/* ---------- send by email / WhatsApp ---------- */
+const MSG={
+ es:(n,a,p,s)=>`Buenos días:\n\nLe envío adjunta la factura n.º ${n} por importe de ${a}.${p?'\n'+p:''}\n\nUn saludo,\n${s}`,
+ nl:(n,a,p,s)=>`Goedendag,\n\nIn de bijlage vindt u factuur nr. ${n} voor een bedrag van ${a}.${p?'\n'+p:''}\n\nMet vriendelijke groet,\n${s}`,
+ en:(n,a,p,s)=>`Hello,\n\nPlease find attached invoice no. ${n} for ${a}.${p?'\n'+p:''}\n\nKind regards,\n${s}`,
+ pl:(n,a,p,s)=>`Dzień dobry,\n\nw załączniku przesyłam fakturę nr ${n} na kwotę ${a}.${p?'\n'+p:''}\n\nZ poważaniem,\n${s}`,
+ de:(n,a,p,s)=>`Guten Tag,\n\nanbei erhalten Sie die Rechnung Nr. ${n} über ${a}.${p?'\n'+p:''}\n\nMit freundlichen Grüßen,\n${s}`};
+const PAYL={
+ es:(i,d)=>`Puede abonarla por transferencia a la cuenta ${i}${d?' antes del '+d:''}.`,
+ nl:(i,d)=>`U kunt betalen per overschrijving naar ${i}${d?' vóór '+d:''}.`,
+ en:(i,d)=>`Please pay by bank transfer to ${i}${d?' by '+d:''}.`,
+ pl:(i,d)=>`Prosimy o przelew na rachunek ${i}${d?' do '+d:''}.`,
+ de:(i,d)=>`Bitte überweisen Sie den Betrag auf das Konto ${i}${d?' bis '+d:''}.`};
+const PAIDL={es:'La factura ya está pagada. ¡Gracias!',nl:'De factuur is al betaald. Dank u wel!',en:'This invoice has already been paid. Thank you!',pl:'Faktura została już opłacona. Dziękujemy!',de:'Die Rechnung ist bereits bezahlt. Vielen Dank!'};
+function sendText(L){const t=totals();const p=S.paid?PAIDL[L]:PAYL[L](seller.iban,S.due?fd(S.due):'');
+  return MSG[L](S.num,money(t.total),p,seller.name+(seller.tel?'\n'+seller.tel:''))}
+async function sendInv(via){
+  if(!S.num){flash('Укажите номер счёта',1);return}
+  const mail=(S.buyer.mail||'').trim(),tel=(S.buyer.tel||'').replace(/[^\d]/g,'');
+  if(via==='mail'&&mail){try{navigator.clipboard&&navigator.clipboard.writeText(mail)}catch(e){}}
+  const btn=$(via==='mail'?'sendMail':'sendWa');btn.disabled=true;flash('Готовлю PDF…');
+  try{
+    const blob=await makePdf();await saveInvoice();
+    const L=S.lang||'es',text=sendText(L),subj=T[L].t[0]+T[L].t.slice(1).toLowerCase()+' '+S.num;
+    const name='Factura_'+S.num.replace(/[^\w.-]/g,'_')+'.pdf',file=new File([blob],name,{type:'application/pdf'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      try{await navigator.share({files:[file],title:subj,text});
+        flash(via==='mail'?(mail?'Email клиента скопирован — вставьте его в поле «Кому»':'Готово'):'Готово');return}
+      catch(e){if(e&&e.name==='AbortError'){flash('Отправка отменена');return}}
+    }
+    try{await outFile(blob,name,'application/pdf')}catch(e){}
+    const url=via==='mail'?`mailto:${encodeURIComponent(mail)}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(text)}`:`https://wa.me/${tel}?text=${encodeURIComponent(text)}`;
+    const w=window.open(url,'_blank');if(!w&&via==='mail')location.href=url;
+    flash('PDF сохранён — прикрепите его к '+(via==='mail'?'письму':'сообщению'));
+  }catch(e){flash(e&&e.message==='lib'?'Модули PDF не загрузились — откройте с интернетом':'Не получилось: '+(e&&(e.message||e.code)||e),1)}
+  finally{btn.disabled=false}
+}
+$('sendMail').addEventListener('click',()=>sendInv('mail'));
+$('sendWa').addEventListener('click',()=>sendInv('wa'));
+
+/* ---------- register ---------- */
+async function outFile(blob,name,type){
+  if(typeof giveFile==='function')return giveFile(blob,name,type);
+  const dl=window.claude&&claude.use?await claude.use('downloads'):null;
+  if(!dl)throw new Error('скачивание недоступно в этом окне');
+  await dl.save({filename:name,data:blob});return 'saved'}
+const RM=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+function recT(h){const base=(h.items||[]).reduce((s,it)=>s+num(it.qty)*num(it.price),0);const vat=Math.round(base*(+h.vat||0))/100;return{base,vat,total:base+vat}}
+function rRange(){const t=$('rType').value,ty=today();let f,to,lab,file;
+  if(t==='m'){const v=$('rMonth').value||ty.slice(0,7);const[y,m]=v.split('-');f=v+'-01';to=v+'-'+pad(new Date(+y,+m,0).getDate());lab=RM[+m-1]+' de '+y;file=y+'-'+m}
+  else if(t==='q'){const y=($('rYear').value||ty.slice(0,4)).trim(),q=+$('rQ').value||1;f=y+'-'+pad(q*3-2)+'-01';to=y+'-'+pad(q*3)+'-'+pad(new Date(+y,q*3,0).getDate());lab=q+'.º trimestre de '+y;file=y+'-T'+q}
+  else if(t==='y'){const y=($('rYear').value||ty.slice(0,4)).trim();f=y+'-01-01';to=y+'-12-31';lab='año '+y;file=y}
+  else{f=$('rFrom').value||'2000-01-01';to=$('rTo').value||ty;if(f>to)[f,to]=[to,f];lab='del '+fd(f)+' al '+fd(to);file=f+'_'+to}
+  return{f,to,lab,file}}
+function rRows(){const r=rRange();return hist.filter(h=>h&&h.date&&h.date>=r.f&&h.date<=r.to).sort((a,b)=>a.date.localeCompare(b.date)||String(a.num).localeCompare(String(b.num)))}
+function rShow(){const t=$('rType').value;$('rbM').hidden=t!=='m';$('rbQ').hidden=t!=='q'&&t!=='y';$('rQl').hidden=t!=='q';$('rbC').hidden=t!=='c';
+  const rows=rRows(),s=rows.reduce((a,h)=>a+recT(h).total,0),n=rows.length;
+  $('rInfo').textContent=n?`${n} ${n%10===1&&n%100!==11?'счёт':[2,3,4].includes(n%10)&&![12,13,14].includes(n%100)?'счёта':'счетов'} на ${money(s)}`:'За этот период счетов нет'}
+async function rCsv(){const r=rRange(),rows=rRows();if(!rows.length)throw new Error('за этот период счетов нет');
+  const n=v=>(Math.round(v*100)/100).toFixed(2).replace('.',','),q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const lines=[['Número','Fecha','Cliente','NIF-UE','País','Base imponible','Tipo IVA %','Cuota IVA','Total','Estado','Fecha de pago','Forma de pago','Teléfono','Email'].map(q).join(';')];let tb=0,tv=0,tt=0;
+  rows.forEach(h=>{const t=recT(h),b=h.buyer||{};tb+=t.base;tv+=t.vat;tt+=t.total;
+    lines.push([h.num,fd(h.date),b.name,b.vat,b.country,n(t.base),h.vat||0,n(t.vat),n(t.total),h.paid?'Pagada':'Pendiente',h.paid?fd(h.pdate):'',h.paid?(h.method==='cash'?'Efectivo':'Transferencia'):'',b.tel,b.mail].map(q).join(';'))});
+  lines.push(['TOTAL','','','','',n(tb),'',n(tv),n(tt),'','','','',''].map(q).join(';'));
+  return outFile(new Blob(['﻿'+lines.join('\r\n')],{type:'text/csv'}),'Registro_facturas_'+r.file+'.csv','text/csv')}
+async function rPdf(){const r=rRange(),rows=rRows();if(!rows.length)throw new Error('за этот период счетов нет');
+  if(!window.html2canvas||!window.jspdf)throw new Error('lib');
+  const per=24,pages=[];for(let i=0;i<rows.length;i+=per)pages.push(rows.slice(i,i+per));
+  let tb=0,tv=0,tt=0,pb=0;rows.forEach(h=>{const t=recT(h);tb+=t.base;tv+=t.vat;tt+=t.total;if(h.paid)pb+=t.total});
+  const last=pages.length-1;
+  const html=pages.map((pg,pi)=>`<div class="rg"><h3>REGISTRO DE FACTURAS EMITIDAS</h3><div class="sub">${esc(seller.name)} · NIF ${esc(seller.nif)} · Periodo: ${esc(r.lab)} (${fd(r.f)} – ${fd(r.to)})</div>
+  <table><tr><th>Nº factura</th><th>Fecha</th><th>Cliente</th><th>NIF-UE</th><th class="r">Base imp.</th><th class="r">IVA</th><th class="r">Total</th><th>Estado</th></tr>
+  ${pg.map(h=>{const t=recT(h),b=h.buyer||{};return`<tr><td><b>${esc(h.num)}</b></td><td>${fd(h.date)}</td><td>${esc(b.name)}</td><td>${esc(b.vat)}</td><td class="r">${money(t.base)}</td><td class="r">${money(t.vat)}</td><td class="r">${money(t.total)}</td><td>${h.paid?'Pagada '+fd(h.pdate):'Pendiente'}</td></tr>`}).join('')}
+  ${pi===last?`<tr class="t"><td colspan="4">TOTAL · ${rows.length} ${rows.length===1?'factura':'facturas'}</td><td class="r">${money(tb)}</td><td class="r">${money(tv)}</td><td class="r">${money(tt)}</td><td></td></tr>`:''}</table>
+  ${pi===last?`<div class="rs"><span>Cobrado: <b>${money(pb)}</b></span><span>Pendiente de cobro: <b>${money(tt-pb)}</b></span></div>`:''}
+  <div class="ft"><span>Generado el ${fd(today())}</span><span>${pi+1}/${pages.length}</span></div></div>`);
+  const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'a4',compress:true});const host=$('cap');host.innerHTML=html.join('');
+  try{const els=[...host.children];for(let i=0;i<els.length;i++){const c=await html2canvas(els[i],{scale:2.5,backgroundColor:'#fff',logging:false});if(i)doc.addPage();doc.addImage(c.toDataURL('image/jpeg',.93),'JPEG',0,0,210,Math.min(297,c.height*210/c.width))}}
+  finally{host.innerHTML=''}
+  return outFile(doc.output('blob'),'Registro_facturas_'+r.file+'.pdf','application/pdf')}
+['rType','rMonth','rQ','rYear','rFrom','rTo'].forEach(id=>{$(id).addEventListener('change',rShow);$(id).addEventListener('input',rShow)});
+const rErr=e=>flash(e&&e.message==='lib'?'Модули PDF не загрузились — откройте с интернетом':'Не получилось: '+(e&&(e.message||e.code)||e),1);
+$('rCsv').addEventListener('click',async()=>{try{const x=await rCsv();if(x!=='cancel')flash('Реестр готов')}catch(e){rErr(e)}});
+$('rPdf').addEventListener('click',async()=>{const b=$('rPdf');b.disabled=true;flash('Готовлю реестр…');try{const x=await rPdf();if(x!=='cancel')flash('Реестр готов')}catch(e){rErr(e)}finally{b.disabled=false}});
+{const d=today();$('rMonth').value=d.slice(0,7);$('rYear').value=d.slice(0,4);$('rQ').value=String(Math.floor((+d.slice(5,7)-1)/3)+1);$('rFrom').value=d.slice(0,8)+'01';$('rTo').value=d}
+
 /* ---------- history ---------- */
 let HLIST=[];
 function renderHist(){
@@ -457,7 +580,7 @@ $('hList').addEventListener('click',e=>{const r=e.target.closest('.hrow');if(!r)
   catch(err){flash('Не удалось открыть счёт: '+(err&&err.message||err),1)}});
 function view(v){$('vForm').hidden=v!=='form';$('vHist').hidden=v!=='hist';$('tNew').setAttribute('aria-selected',String(v==='form'));$('tHist').setAttribute('aria-selected',String(v==='hist'));if(v==='form')requestAnimationFrame(fit)}
 $('tNew').addEventListener('click',()=>{view('form');window.scrollTo(0,0)});
-$('tHist').addEventListener('click',()=>{renderHist();view('hist');window.scrollTo(0,0)});
+$('tHist').addEventListener('click',()=>{renderHist();rShow();view('hist');window.scrollTo(0,0)});
 
 /* ---------- start ---------- */
 const ls=lsGet();if(ls.seller)seller={...SELLER0,...ls.seller};if(Array.isArray(ls.hist))hist=ls.hist;addSeed();
