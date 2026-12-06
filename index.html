@@ -54,34 +54,43 @@ input:focus-visible,select:focus-visible,button:focus-visible,textarea:focus-vis
 .sheetBox{position:relative;width:100%;overflow:hidden;border-radius:4px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 .sheetBox>.pg{position:absolute;left:0;top:0;transform-origin:0 0}
 @media(max-width:900px){.desk{position:static}}
-.pg{width:794px;min-height:1123px;background:#fff;color:#111;padding:62px 74px 56px;font:12px/1.45 Arial,Helvetica,sans-serif}
-.pg .ban{text-align:center;font-weight:700;font-size:10.5px;color:#666;margin:-36px 0 26px}
-.pg .hd{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #222;padding-bottom:12px}
-.pg .hd h3{font-size:29px;margin:0;letter-spacing:.2px}
-.pg .bc{display:block;margin:0 0 6px auto;height:42px;image-rendering:pixelated}
-.pg .hd .n{text-align:right;font-size:11.5px;color:#666}.pg .hd .n b{display:block;font-size:17px;color:#111}
-.pg .lb{font-size:8px;color:#666;text-transform:uppercase;margin-bottom:5px}
-.pg .dt{display:grid;grid-template-columns:1fr 1fr 1fr;border:1px solid #222;margin-top:20px}
-.pg .dt>div{padding:6px 8px;font-size:12px}.pg .dt>div+div{border-left:1px solid #222}
-.pg .pt{display:grid;grid-template-columns:1fr 1fr;border:1px solid #222;margin-top:16px;min-height:140px}
-.pg .pt>div{padding:10px 11px;font-size:12px;line-height:1.3}.pg .pt>div+div{border-left:1px solid #222}
-.pg .pt b{display:block;margin-bottom:2px}
-.pg table{width:100%;border-collapse:collapse;margin-top:24px;font-size:11.5px}
-.pg th{background:#1a1a1a;color:#fff;font-size:8.5px;text-align:left;padding:9px 8px;text-transform:uppercase}
-.pg td{border:1px solid #222;padding:7px 8px}
+.pg{width:794px;min-height:1123px;background:#fff;color:#1b2420;padding:0 64px 34px;font:12px/1.45 Arial,Helvetica,sans-serif;display:flex;flex-direction:column;border-top:10px solid #0f5b45}
+.pg .ban{margin:16px 0 0;text-align:center;font-weight:700;font-size:9.5px;letter-spacing:.8px;color:#0f5b45;background:#e8f2ee;border-radius:4px;padding:6px}
+.pg .hd{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;padding:32px 0 18px;border-bottom:1px solid #d5ddd9}
+.pg .ttl{font-size:34px;font-weight:700;letter-spacing:2px;color:#0f5b45;line-height:1}
+.pg .sn{margin-top:9px;font-size:11.5px;color:#5b6a64;letter-spacing:.4px}
+.pg .n{text-align:right}
+.pg .bc{display:block;margin:0 0 6px auto;height:40px;image-rendering:pixelated}
+.pg .nl{font-size:8px;letter-spacing:.9px;text-transform:uppercase;color:#7a8781}
+.pg .n b{display:block;font-size:18px;color:#1b2420;letter-spacing:.5px;margin-top:1px}
+.pg .lb{font-size:8px;font-weight:700;letter-spacing:1px;color:#0f5b45;text-transform:uppercase;margin-bottom:5px}
+.pg .dt{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
+.pg .dt>div{background:#f4f7f6;border-radius:6px;padding:9px 12px;font-size:12.5px;font-weight:700}
+.pg .pt{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.pg .pt>div{border:1px solid #d5ddd9;border-radius:8px;padding:14px 16px;font-size:11.5px;line-height:1.55;color:#3c4843;min-height:132px}
+.pg .pt b{display:block;font-size:13.5px;color:#1b2420;margin-bottom:4px;line-height:1.3}
+.pg table{width:100%;border-collapse:collapse}
+.pg .it{margin-top:24px;font-size:11.5px}
+.pg .it th{background:#0f5b45;color:#fff;font-size:8px;letter-spacing:.9px;text-align:left;padding:9px 10px;text-transform:uppercase;font-weight:700}
+.pg .it th:first-child{border-radius:6px 0 0 6px}.pg .it th:last-child{border-radius:0 6px 6px 0}
+.pg .it td{padding:11px 10px;border-bottom:1px solid #e3e9e6;color:#1b2420}
+.pg .it td:first-child{color:#7a8781}
 .pg .r{text-align:right;white-space:nowrap}
-.pg .tot{margin:20px 0 0 auto;width:360px;border-collapse:collapse}
-.pg .tot td{padding:7px 8px}
-.pg .tot tr.g td{background:#1a1a1a;color:#fff;font-weight:700;font-size:13.5px;border-color:#1a1a1a}
-.pg .sec{border-bottom:1px solid #222;margin-top:26px;padding-bottom:3px}
-.pg p{margin:10px 0 0;font-size:11.5px}
-.pg .bank{display:flex;justify-content:space-between;gap:16px;margin-top:12px}
-.pg .bank dl{display:grid;grid-template-columns:120px 1fr;gap:6px 0;margin:0;font-size:12px}
-.pg .bank dt{color:#666;font-size:11px}.pg .bank dd{margin:0}
-.pg .bank img{width:146px;height:146px;image-rendering:pixelated;flex:none}
-.pg .qn{font-size:9.5px;color:#666;margin-top:10px}
-.pg .sg{display:flex;justify-content:space-between;margin-top:80px}
-.pg .sg div{width:280px;border-top:1px solid #222;padding-top:5px;font-size:8.5px;color:#666}
+.pg .tot{margin:14px 0 0 auto;width:330px;font-size:12px}
+.pg .tot td{padding:6px 10px;color:#3c4843}
+.pg .tot tr.g td{background:#0f5b45;color:#fff;font-weight:700;font-size:14px;padding:11px 10px}
+.pg .tot tr.g td:first-child{border-radius:6px 0 0 6px}.pg .tot tr.g td:last-child{border-radius:0 6px 6px 0}
+.pg .sec{margin-top:26px;padding-bottom:6px;border-bottom:1px solid #d5ddd9}
+.pg p{margin:10px 0 0;font-size:11px;line-height:1.55;color:#3c4843}
+.pg p b{color:#1b2420}
+.pg .bank{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:12px;background:#f4f7f6;border-radius:8px;padding:14px 16px}
+.pg .bank dl{display:grid;grid-template-columns:110px 1fr;gap:5px 0;margin:0;font-size:11.5px}
+.pg .bank dt{color:#7a8781;font-size:10.5px}.pg .bank dd{margin:0;color:#1b2420}
+.pg .bank img{width:132px;height:132px;image-rendering:pixelated;flex:none;background:#fff;padding:6px;border-radius:6px;box-sizing:border-box}
+.pg .qn{font-size:9.5px;color:#7a8781;margin-top:8px}
+.pg .sg{display:flex;justify-content:space-between;gap:48px;margin-top:auto;padding-top:56px}
+.pg .sg div{flex:1;border-top:1px solid #9aa7a1;padding-top:6px;font-size:8px;color:#7a8781;text-transform:uppercase;letter-spacing:.7px}
+.pg .ft{display:flex;justify-content:space-between;gap:16px;margin-top:22px;padding-top:9px;border-top:1px solid #e3e9e6;font-size:8.5px;color:#9aa7a1}
 #vHist{max-width:900px;margin:auto;padding:8px max(4vw,16px) 24px}
 .hrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px;cursor:pointer;width:100%;text-align:left}
 .hrow b{font-weight:600}
@@ -340,26 +349,27 @@ function barcode(txt){
   BC={k:txt,u:cv.toDataURL('image/png'),w:mods*1.5};}catch(e){BC={k:'',u:'',w:0}}return BC}
 
 let QR='';
-function page(L,copy){
+function page(L,copy,pn,pc){
   const t=T[L],li=LANGS.indexOf(L),b=S.buyer,tt=totals(),cn=(COUNTRIES[b.country]||[b.country])[li]||'',sc=COUNTRIES.ES[li];
   const desc=it=>it.p===-1?(copy?(it.tr||it.es):it.es):PRESETS[it.p][1][li];
   const vatTxt=S.vat?money(tt.vat):money(0)+' ('+t.ex+')';
   const vatLbl=S.vat?t.vat+' '+S.vat+' %':t.vat;
   const pay=S.paid?t.paid(t.m[S.method],money(tt.total),fd(S.pdate)):t.unpaid(money(tt.total))+(S.due?t.due(fd(S.due)):'');
-  const bk=bankShown()?`<div class="lb sec">${t.bank}</div><div class="bank"><dl>${[seller.name,`<b>${esc(seller.iban)}</b>`,esc(seller.bic),esc(seller.bank),esc((t.ref||'Factura')+' '+S.num)].map((v,i)=>`<dt>${t.bl[i]}</dt><dd>${i?v:esc(v)}</dd>`).join('')}</dl>${showQr()&&QR?`<img alt="QR" src="${QR}">`:''}</div>${showQr()&&QR?`<div class="qn">${t.qr}</div>`:''}`:'';
+  const bk=bankShown()?`<div class="lb sec">${t.bank}</div><div class="bank"><div><dl>${[seller.name,`<b>${esc(seller.iban)}</b>`,esc(seller.bic),esc(seller.bank),esc((t.ref||'Factura')+' '+S.num)].map((v,i)=>`<dt>${t.bl[i]}</dt><dd>${i?v:esc(v)}</dd>`).join('')}</dl>${showQr()&&QR?`<div class="qn">${t.qr}</div>`:''}</div>${showQr()&&QR?`<img alt="QR" src="${QR}">`:''}</div>`:'';
   return `<div class="pg">${copy?`<div class="ban">${t.ban}${esc(S.num)}</div>`:''}
-  <div class="hd"><h3>${t.t}</h3><div class="n">${barcode(S.num).u?`<img class="bc" alt="" src="${BC.u}" style="width:${BC.w}px">`:''}${t.n}<b>${esc(S.num)}</b></div></div>
+  <div class="hd"><div><div class="ttl">${t.t}</div><div class="sn">${esc(seller.name)} · ${t.self}</div></div><div class="n">${barcode(S.num).u?`<img class="bc" alt="" src="${BC.u}" style="width:${BC.w}px">`:''}<div class="nl">${t.n}</div><b>${esc(S.num)}</b></div></div>
   <div class="dt">${[fd(S.date),fd(S.date),'EUR'].map((v,i)=>`<div><div class="lb">${t.d[i]}</div>${v}</div>`).join('')}</div>
-  <div class="pt"><div><div class="lb">${t.s}</div><b>${esc(seller.name)}</b>NIF: ${esc(seller.nif)}<br>${t.sv}: ${esc(seller.vat)}<br>${esc(seller.addr)}, ${sc}<br>${t.self}</div>
+  <div class="pt"><div><div class="lb">${t.s}</div><b>${esc(seller.name)}</b>NIF: ${esc(seller.nif)}<br>${t.sv}: ${esc(seller.vat)}<br>${esc(seller.addr)}, ${sc}</div>
   <div><div class="lb">${t.b}</div><b>${esc(b.name)}</b>${b.extra?esc(b.extra)+'<br>':''}${b.vat?`${t.bv}: ${esc(b.vat)}<br>`:''}${esc(b.street)}<br>${esc(b.city)}${cn?', '+cn:''}${b.iban?'<br>IBAN: '+esc(b.iban):''}</div></div>
-  <table><tr>${t.c.map((c,i)=>`<th class="${i>1?'r':''}" style="${i===0?'width:44px':''}">${c}</th>`).join('')}</tr>
+  <table class="it"><tr>${t.c.map((c,i)=>`<th class="${i>1?'r':''}" style="${i===0?'width:44px':''}">${c}</th>`).join('')}</tr>
   ${S.items.map((it,i)=>`<tr><td>${i+1}</td><td>${esc(desc(it))}</td><td class="r">${esc(num(it.qty))}</td><td class="r">${money(num(it.price))}</td><td class="r">${money(num(it.qty)*num(it.price))}</td></tr>`).join('')}</table>
   <table class="tot"><tr><td>${t.base}</td><td class="r">${money(tt.base)}</td></tr><tr><td>${vatLbl}</td><td class="r">${vatTxt}</td></tr><tr class="g"><td>${t.tot}</td><td class="r">${money(tt.total)}</td></tr></table>
   <div class="lb sec">${S.vat?t.pay:t.reg}</div>
   ${S.vat?'':`<p>${t.exT(esc(b.vat||'—'))}</p>`}<p>${pay}</p>${bk}
-  <div class="sg"><div>${t.sig[0]}</div><div>${t.sig[1]}</div></div></div>`;
+  <div class="sg"><div>${t.sig[0]}</div><div>${t.sig[1]}</div></div>
+  <div class="ft"><span>${esc(seller.name)} · NIF ${esc(seller.nif)} · ${esc(seller.addr)}</span><span>${esc(S.num)} · ${pn}/${pc}</span></div></div>`;
 }
-function pagesHtml(){QR=showQr()?qrImg():'';const out=[page('es',false)];if(S.lang)out.push(page(S.lang,true));return out}
+function pagesHtml(){QR=showQr()?qrImg():'';const pc=S.lang?2:1;const out=[page('es',false,1,pc)];if(S.lang)out.push(page(S.lang,true,2,pc));return out}
 function render(){
   const ps=pagesHtml();
   $('sheets').innerHTML=ps.map(p=>`<div class="sheetBox">${p}</div>`).join('');
