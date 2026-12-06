@@ -16,6 +16,8 @@
 :root{color-scheme:light dark;--bg:light-dark(#f3f5f4,#0c1311);--card:light-dark(#fff,#151e1b);--ink:light-dark(#0e1512,#e8efec);--mute:light-dark(#5d6b66,#94a39d);--line:light-dark(#dbe2df,#26332f);--acc:light-dark(#0f5b45,#4fc79c);--accInk:light-dark(#fff,#04140e);--desk:light-dark(#0f5b45,#0a2a21)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.pg,.pg *{-webkit-text-size-adjust:none;text-size-adjust:none}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;overflow-x:clip;padding-top:env(safe-area-inset-top);padding-bottom:calc(130px + env(safe-area-inset-bottom))}
 h1,h2{font-weight:600;margin:0;line-height:1.1}
 input,select,button,textarea{font:inherit;font-size:16px;color:inherit}
@@ -230,9 +232,9 @@ const CLIENTS=[
 const SELLER0={name:'VALERIIA KRIUCHKOVA',nif:'Z4073519V',vat:'ES Z4073519V',addr:'C. IFAC 33, 46024 València',iban:'ES75 0182 0517 6302 0169 2551',bic:'BBVAESMM',bank:'BBVA (Banco Bilbao Vizcaya Argentaria)'};
 const KNOWN=['001-11-2026','001-12-2026','002-12-2026'];
 const SEED=[
- {num:'001-12-2026',date:'2026-12-04',lang:'nl',buyer:{...CLIENTS[1]},items:[{p:1,es:'',tr:'',qty:1,price:500}],vat:0,paid:false,method:'transfer',pdate:'2026-12-04',due:'',qr:false,total:500,saved:1},
+ {num:'001-12-2026',date:'2026-12-04',lang:'nl',buyer:{...CLIENTS[1]},items:[{p:1,es:'',tr:'',qty:1,price:500}],vat:0,paid:false,method:'transfer',pdate:'2026-12-04',due:'',qr:true,total:500,saved:1},
  {num:'002-12-2026',date:'2026-12-04',lang:'nl',buyer:{...CLIENTS[0]},items:[{p:0,es:'',tr:'',qty:1,price:2000}],vat:0,paid:false,method:'transfer',pdate:'2026-12-04',due:'',qr:true,total:2000,saved:1}];
-const addSeed=()=>{SEED.forEach(s=>{if(!hist.some(h=>h.num===s.num))hist.push(JSON.parse(JSON.stringify(s)))})};
+const addSeed=()=>{hist.forEach(h=>{if(h.num==='001-12-2026'&&h.saved===1)h.qr=true});SEED.forEach(s=>{if(!hist.some(h=>h.num===s.num))hist.push(JSON.parse(JSON.stringify(s)))})};
 
 const T={
 es:{t:'FACTURA',n:'Número de factura',d:['FECHA DE EXPEDICIÓN','FECHA DE OPERACIÓN','MONEDA'],s:'EXPEDIDOR',b:'DESTINATARIO',sv:'NIF-IVA',bv:'NIF-UE',self:'Trabajador autónomo',c:['POS.','DESCRIPCIÓN','CANT.','PRECIO UNITARIO','IMPORTE'],base:'Base imponible',vat:'IVA',ex:'exento',tot:'TOTAL FACTURA',reg:'RÉGIMEN FISCAL Y PAGO',pay:'PAGO',bank:'DATOS BANCARIOS',bl:['Beneficiario','IBAN','BIC / SWIFT','Banco','Concepto'],qr:'Escanee el código QR con la app de su banco para pagar (código QR SEPA / EPC).',sig:['Firma y sello del vendedor','Firma del comprador'],ref:'Factura',
