@@ -377,7 +377,7 @@ const SEED=[
 const addSeed=()=>{if(MULTI)return;hist.forEach(h=>{if(h.num==='001-12-2026'&&h.saved===1)h.qr=true});SEED.forEach(s=>{if(!hist.some(h=>h.num===s.num))hist.push(JSON.parse(JSON.stringify(s)))})};
 
 const T={
-es:{t:'FACTURA',n:'Número de factura',d:['FECHA DE EXPEDICIÓN','FECHA DE OPERACIÓN','MONEDA'],s:'EXPEDIDOR',b:'DESTINATARIO',sv:'NIF-IVA',bv:'NIF-UE',self:'Trabajador autónomo',c:['POS.','DESCRIPCIÓN','CANT.','PRECIO UNITARIO','IMPORTE'],base:'Base imponible',vat:'IVA',ex:'exento',tot:'TOTAL FACTURA',reg:'RÉGIMEN FISCAL Y PAGO',pay:'PAGO',bank:'DATOS BANCARIOS',bl:['Beneficiario','IBAN','BIC / SWIFT','Banco','Concepto'],qr:'Escanee el código QR con la app de su banco para pagar (código QR SEPA / EPC).',sig:['Firma y sello del vendedor','Firma del comprador'],ref:'Factura',
+es:{t:'FACTURA',n:'Número de factura',d:['FECHA DE EXPEDICIÓN','FECHA DE OPERACIÓN','MONEDA'],s:'VENDEDOR',b:'COMPRADOR',sv:'NIF-IVA',bv:'NIF-UE',self:'Trabajador autónomo',c:['POS.','DESCRIPCIÓN','CANT.','PRECIO UNITARIO','IMPORTE'],base:'Base imponible',vat:'IVA',ex:'exento',tot:'TOTAL FACTURA',reg:'RÉGIMEN FISCAL Y PAGO',pay:'PAGO',bank:'DATOS BANCARIOS',bl:['Beneficiario','IBAN','BIC / SWIFT','Banco','Concepto'],qr:'Escanee el código QR con la app de su banco para pagar (código QR SEPA / EPC).',sig:['Firma y sello del vendedor','Firma del comprador'],ref:'Factura',
  exT:v=>`<b>Operación exenta de IVA:</b> entrega intracomunitaria de bienes, exenta conforme al artículo 25 de la Ley 37/1992 del IVA y al artículo 6.1.j) del Real Decreto 1619/2012. Destinatario identificado a efectos del IVA en otro Estado miembro: NIF-UE ${v}.`,
  m:{cash:'efectivo',transfer:'transferencia bancaria'},paid:(m,a,d)=>`<b>Forma de pago:</b> ${m}. Importe de ${a} pagado el ${d}.`,unpaid:a=>`<b>Estado del pago:</b> pendiente de pago. Importe a pagar: ${a}. Forma de pago: transferencia bancaria.`,due:d=>` Vencimiento: ${d}.`},
 nl:{ban:'KOPIE — VERTALING VAN FACTUUR NR. ',t:'FACTUUR',n:'Factuurnummer',d:['FACTUURDATUM','LEVERINGSDATUM','VALUTA'],s:'VERKOPER',b:'KOPER',sv:'Btw-id',bv:'Btw-id',self:'Zelfstandige (autónomo)',c:['NR.','OMSCHRIJVING','AANTAL','EENHEIDSPRIJS','BEDRAG'],base:'Maatstaf van heffing',vat:'Btw',ex:'vrijgesteld',tot:'TOTAAL FACTUUR',reg:'GROND VOOR VRIJSTELLING EN BETALING',pay:'BETALING',bank:'BANKGEGEVENS',bl:['Begunstigde','IBAN','BIC / SWIFT','Bank','Omschrijving'],qr:'Scan de QR-code met uw bankapp om te betalen (SEPA / EPC QR-code).',sig:['Handtekening en stempel verkoper','Handtekening koper'],
@@ -405,7 +405,7 @@ function lsPut(o){try{localStorage.setItem(cacheKey(),JSON.stringify({...lsGet()
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 function foreign(){return !!(MULTI&&me&&S&&S.owner&&S.owner!==me.id)}
 async function saveSeller(){
-  if(foreign())return;
+  if(foreign()||ownSeller)return;
   lsPut({seller});
   if(MULTI&&sb&&me){me.seller={...seller};try{localStorage.setItem(LS+':me',JSON.stringify(me))}catch(e){}
     try{const r=await sb.from('profiles').update({seller}).eq('id',me.id);if(r.error)throw r.error}catch(e){flash('Реквизиты сохранены только на телефоне',1)}}
@@ -503,6 +503,8 @@ function qrImg(){try{qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8'];con
 const showQr=()=>!S.paid&&S.qr;
 const bankShown=()=>!S.paid||S.method==='transfer';
 
+const ON={es:'Nº original',nl:'Oorspronkelijk nr.',en:'Original no.',pl:'Pierwotny nr',de:'Ursprüngliche Nr.'};
+const PAIDND={es:(m,a)=>`<b>Forma de pago:</b> ${m}. Importe de ${a} pagado.`,nl:(m,a)=>`<b>Betaalwijze:</b> ${m}. Bedrag van ${a} betaald.`,en:(m,a)=>`<b>Payment method:</b> ${m}. Amount of ${a} paid.`,pl:(m,a)=>`<b>Forma płatności:</b> ${m}. Kwota ${a} zapłacona.`,de:(m,a)=>`<b>Zahlungsart:</b> ${m}. Betrag von ${a} bezahlt.`};
 const TM={es:['Tel.','Email'],nl:['Tel.','E-mail'],en:['Phone','Email'],pl:['Tel.','E-mail'],de:['Tel.','E-Mail']};
 const ST={es:'PAGADO',nl:'BETAALD',en:'PAID',pl:'ZAPŁACONO',de:'BEZAHLT'};
 const contact=(o,L)=>(o&&o.tel?`<br>${TM[L][0]}: ${esc(o.tel)}`:'')+(o&&o.mail?`<br>${TM[L][1]}: ${esc(o.mail)}`:'');
@@ -523,10 +525,10 @@ function page(L,copy,pn,pc){
   const desc=it=>it.p===-1?(copy?(it.tr||it.es):it.es):PRESETS[it.p][1][li];
   const vatTxt=S.vat?money(tt.vat):money(0)+' ('+t.ex+')';
   const vatLbl=S.vat?t.vat+' '+S.vat+' %':t.vat;
-  const pay=S.paid?t.paid(t.m[S.method],money(tt.total),fd(S.pdate)):t.unpaid(money(tt.total))+(S.due?t.due(fd(S.due)):'');
-  const bk=bankShown()?`<div class="lb sec">${t.bank}</div><div class="bank"><div><dl>${[seller.name,`<b>${esc(seller.iban)}</b>`,esc(seller.bic),esc(seller.bank),esc((t.ref||'Factura')+' '+S.num)].map((v,i)=>`<dt>${t.bl[i]}</dt><dd>${i?v:esc(v)}</dd>`).join('')}</dl>${showQr()&&QR?`<div class="qn">${t.qr}</div>`:''}</div>${showQr()&&QR?`<img alt="QR" src="${QR}">`:''}</div>`:'';
+  const pay=S.paid?(S.pdate?t.paid(t.m[S.method],money(tt.total),fd(S.pdate)):PAIDND[L](t.m[S.method],money(tt.total))):t.unpaid(money(tt.total))+(S.due?t.due(fd(S.due)):'');
+  const bk=bankShown()?`<div class="lb sec">${t.bank}</div><div class="bank"><div><dl>${[seller.name,`<b>${esc(seller.iban)}</b>`,esc(seller.bic),esc(seller.bank),esc((t.ref||'Factura')+' '+S.num)].map((v,i)=>v&&v!=='<b></b>'?`<dt>${t.bl[i]}</dt><dd>${i?v:esc(v)}</dd>`:'').join('')}</dl>${showQr()&&QR?`<div class="qn">${t.qr}</div>`:''}</div>${showQr()&&QR?`<img alt="QR" src="${QR}">`:''}</div>`:'';
   return `<div class="pg">${copy?`<div class="ban">${t.ban}${esc(S.num)}</div>`:''}
-  <div class="hd"><div><div class="ttl">${t.t}</div><div class="sn">${esc(seller.name)} · ${t.self}</div></div><div class="n">${barcode(S.num).u?`<img class="bc" alt="" src="${BC.u}" style="width:${BC.w}px">`:''}<div class="nl">${t.n}</div><b>${esc(S.num)}</b></div></div>
+  <div class="hd"><div><div class="ttl">${t.t}</div><div class="sn">${esc(seller.name)} · ${t.self}</div></div><div class="n">${barcode(S.num).u?`<img class="bc" alt="" src="${BC.u}" style="width:${BC.w}px">`:''}<div class="nl">${t.n}</div><b>${esc(S.num)}</b>${S.orig_num?`<div class="nl" style="margin-top:4px">${ON[L]}: ${esc(S.orig_num)}</div>`:''}</div></div>
   <div class="dt">${[fd(S.date),fd(S.date),'EUR'].map((v,i)=>`<div><div class="lb">${t.d[i]}</div>${v}</div>`).join('')}</div>
   <div class="pt"><div><div class="lb">${t.s}</div><b>${esc(seller.name)}</b>NIF: ${esc(seller.nif)}<br>${t.sv}: ${esc(seller.vat)}<br>${esc(seller.addr)}, ${sc}${contact(seller,L)}</div>
   <div><div class="lb">${t.b}</div><b>${esc(b.name)}</b>${b.extra?esc(b.extra)+'<br>':''}${b.vat?`${t.bv}: ${esc(b.vat)}<br>`:''}${esc(b.street)}<br>${esc(b.city)}${cn?', '+cn:''}${b.iban?'<br>IBAN: '+esc(b.iban):''}${contact(b,L)}</div></div>
@@ -671,10 +673,10 @@ function rShow(){const t=$('rType').value;$('rbM').hidden=t!=='m';$('rbQ').hidde
   $('rInfo').textContent=n?`${n} ${n%10===1&&n%100!==11?'счёт':[2,3,4].includes(n%10)&&![12,13,14].includes(n%100)?'счёта':'счетов'} на ${money(s)}`:'За этот период счетов нет'}
 async function rCsv(){const r=rRange(),rows=rRows();if(!rows.length)throw new Error('за этот период счетов нет');
   const n=v=>(Math.round(v*100)/100).toFixed(2).replace('.',','),q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
-  const em=staff()&&!$('hCli').value;const lines=[[...(em?['Emisor','NIF emisor']:[]),'Número','Fecha','Cliente','NIF-UE','País','Base imponible','Tipo IVA %','Cuota IVA','Total','Estado','Fecha de pago','Forma de pago','Teléfono','Email'].map(q).join(';')];let tb=0,tv=0,tt=0;
+  const em=staff()&&!$('hCli').value;const lines=[[...(em?['Emisor','NIF emisor']:[]),'Número','Nº original','Fecha','Cliente','NIF-UE','País','Base imponible','Tipo IVA %','Cuota IVA','Total','Estado','Fecha de pago','Forma de pago','Teléfono','Email'].map(q).join(';')];let tb=0,tv=0,tt=0;
   rows.forEach(h=>{const t=recT(h),b=h.buyer||{};tb+=t.base;tv+=t.vat;tt+=t.total;
-    lines.push([...(em?[pname(PROF.get(h.owner),h),(h.seller&&h.seller.nif)||((PROF.get(h.owner)||{}).seller||{}).nif||'']:[]),h.num,fd(h.date),b.name,b.vat,b.country,n(t.base),h.vat||0,n(t.vat),n(t.total),h.paid?'Pagada':'Pendiente',h.paid?fd(h.pdate):'',h.paid?(h.method==='cash'?'Efectivo':'Transferencia'):'',b.tel,b.mail].map(q).join(';'))});
-  lines.push([...(em?['','']:[]),'TOTAL','','','','',n(tb),'',n(tv),n(tt),'','','','',''].map(q).join(';'));
+    lines.push([...(em?[pname(PROF.get(h.owner),h),(h.seller&&h.seller.nif)||((PROF.get(h.owner)||{}).seller||{}).nif||'']:[]),h.num,h.orig_num||'',fd(h.date),b.name,b.vat,b.country,n(t.base),h.vat||0,n(t.vat),n(t.total),h.paid?'Pagada':'Pendiente',h.paid?fd(h.pdate):'',h.paid?(h.method==='cash'?'Efectivo':'Transferencia'):'',b.tel,b.mail].map(q).join(';'))});
+  lines.push([...(em?['','']:[]),'TOTAL','','','','','',n(tb),'',n(tv),n(tt),'','','','',''].map(q).join(';'));
   return outFile(new Blob(['﻿'+lines.join('\r\n')],{type:'text/csv'}),'Registro_facturas'+regSlug()+'_'+r.file+'.csv','text/csv')}
 async function rPdf(){const r=rRange(),rows=rRows();if(!rows.length)throw new Error('за этот период счетов нет');
   if(!window.html2canvas||!window.jspdf)throw new Error('lib');
@@ -683,7 +685,7 @@ async function rPdf(){const r=rRange(),rows=rRows();if(!rows.length)throw new Er
   const last=pages.length-1,em=staff()&&!$('hCli').value;
   const html=pages.map((pg,pi)=>`<div class="rg"><h3>REGISTRO DE FACTURAS EMITIDAS</h3><div class="sub">${regIssuer()} · Periodo: ${esc(r.lab)} (${fd(r.f)} – ${fd(r.to)})</div>
   <table><tr>${em?'<th>Emisor</th>':''}<th>Nº factura</th><th>Fecha</th><th>Cliente</th><th>NIF-UE</th><th class="r">Base imp.</th><th class="r">IVA</th><th class="r">Total</th><th>Estado</th></tr>
-  ${pg.map(h=>{const t=recT(h),b=h.buyer||{};return`<tr>${em?`<td>${esc(pname(PROF.get(h.owner),h))}</td>`:''}<td><b>${esc(h.num)}</b></td><td>${fd(h.date)}</td><td>${esc(b.name)}</td><td>${esc(b.vat)}</td><td class="r">${money(t.base)}</td><td class="r">${money(t.vat)}</td><td class="r">${money(t.total)}</td><td>${h.paid?'Pagada '+fd(h.pdate):'Pendiente'}</td></tr>`}).join('')}
+  ${pg.map(h=>{const t=recT(h),b=h.buyer||{};return`<tr>${em?`<td>${esc(pname(PROF.get(h.owner),h))}</td>`:''}<td><b>${esc(h.num)}</b>${h.orig_num?'<br><small>'+esc(h.orig_num)+'</small>':''}</td><td>${fd(h.date)}</td><td>${esc(b.name)}</td><td>${esc(b.vat)}</td><td class="r">${money(t.base)}</td><td class="r">${money(t.vat)}</td><td class="r">${money(t.total)}</td><td>${h.paid?'Pagada '+fd(h.pdate):'Pendiente'}</td></tr>`}).join('')}
   ${pi===last?`<tr class="t"><td colspan="${em?5:4}">TOTAL · ${rows.length} ${rows.length===1?'factura':'facturas'}</td><td class="r">${money(tb)}</td><td class="r">${money(tv)}</td><td class="r">${money(tt)}</td><td></td></tr>`:''}</table>
   ${pi===last?`<div class="rs"><span>Cobrado: <b>${money(pb)}</b></span><span>Pendiente de cobro: <b>${money(tt-pb)}</b></span></div>`:''}
   <div class="ft"><span>Generado el ${fd(today())}</span><span>${pi+1}/${pages.length}</span></div></div>`);
@@ -709,7 +711,7 @@ $('hList').addEventListener('click',e=>{const r=e.target.closest('.hrow');if(!r)
   try{const c=JSON.parse(JSON.stringify(h));const b0=blank();
   leaveForeign();
   S={...b0,...c,buyer:{...b0.buyer,...(c.buyer||{})},items:Array.isArray(c.items)&&c.items.length?c.items:b0.items};
-  if(foreign()){ownSeller=seller;const p=PROF.get(S.owner);seller={...SELLER0,...((p&&p.seller)||{}),...(c.seller||{})};roView=!isAdmin()}
+  if(foreign()||c.seller){ownSeller=seller;const p=foreign()?PROF.get(S.owner):null;seller={...SELLER0,...((p&&p.seller)||{}),...(c.seller||{})};roView=baseRo()||(foreign()&&!isAdmin())}
   numTouched=true;view('form');fillForm();fillSeller();applyRo();render();window.scrollTo(0,0);flash(roView?'Открыт '+S.num:'Открыт '+S.num+' — правки сохраняются под тем же номером')}
   catch(err){flash('Не удалось открыть счёт: '+(err&&err.message||err),1)}});
 const VIEWS={form:'vForm',hist:'vHist',cli:'vCli',usr:'vUsr',log:'vLog',me:'vMe',login:'vLogin',pend:'vPend',setup:'vSetup'},TABS={form:'tNew',hist:'tHist',cli:'tCli',usr:'tUsr',log:'tLog',me:'tMe'};
@@ -739,7 +741,7 @@ function applyRo(){
   const f=foreign();$('roNote').hidden=!f&&!roView;
   if(f)$('roNote').textContent=(roView?'Просмотр счёта клиента: ':'Вы редактируете счёт клиента: ')+pname(PROF.get(S.owner),S);
   else if(roView)$('roNote').textContent='Режим просмотра. Откройте счёт клиента во вкладке «История».';
-  $('sellerBox').hidden=f||baseRo();
+  $('sellerBox').hidden=f||baseRo()||!!ownSeller;
 }
 function applyRole(){const r=me.role;
   $('tNew').textContent=r==='accountant'?'Просмотр':'Счёт';
