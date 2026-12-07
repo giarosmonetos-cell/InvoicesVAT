@@ -1,10 +1,11 @@
 // Offline cache for "Счета с QR-кодом". Bump VERSION after changing any file.
-const VERSION = 'invoices-v6';
-const LOCAL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
+const VERSION = 'invoices-v8';
+const LOCAL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './config.js'];
 const LIBS = [
   'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js',
   'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',
-  'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'
+  'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
+  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js'
 ];
 
 self.addEventListener('install', e => {
@@ -28,12 +29,14 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
+  if (/supabase\.co$/.test(new URL(req.url).hostname)) return;
   e.respondWith((async () => {
     const c = await caches.open(VERSION);
-    // App page: try network first (to get updates), fall back to cache offline.
-    if (req.mode === 'navigate') {
-      try { const r = await fetch(req); if (r.ok) c.put('./index.html', r.clone()); return r; }
-      catch (err) { return (await c.match('./index.html')) || (await c.match('./')); }
+    // App page and settings: network first (to get updates), cache when offline.
+    const url = new URL(req.url);
+    if (req.mode === 'navigate' || (url.origin === location.origin && url.pathname.endsWith('/config.js'))) {
+      try { const r = await fetch(req); if (r.ok) c.put(req.mode === 'navigate' ? './index.html' : req, r.clone()); return r; }
+      catch (err) { return (await c.match(req.mode === 'navigate' ? './index.html' : req, { ignoreSearch: true })) || (await c.match('./')); }
     }
     // Everything else: cache first, then network (and remember it).
     const hit = await c.match(req, { ignoreSearch: true });
